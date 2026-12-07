@@ -30,4 +30,32 @@ const logoutUser = async () => {
   return res.data;
 };
 
-export { registerUser, loginUser, getUser, verifyUser, logoutUser, resendOtp };
+// Settings — update profile (supports multipart for avatar)
+const updateUser = async (formData) => {
+  const res = await api.patch("/users/updateUser", formData);
+  return res.data;
+};
+
+// Settings — change password
+const changePassword = async (payload) => {
+  const res = await api.patch("/users/change-password", payload);
+  return res.data;
+};
+
+// Settings — delete account
+const deleteUser = async () => {
+  const res = await api.delete("/users/delete-account");
+  return res.data;
+};
+
+export {
+  registerUser,
+  loginUser,
+  getUser,
+  verifyUser,
+  logoutUser,
+  resendOtp,
+  updateUser,
+  changePassword,
+  deleteUser,
+};
