@@ -10,6 +10,7 @@ import {
   changePassword,
   forgotPassword,
   resetPassword,
+  deleteUser,
 } from "../controllers/user.controller.js";
 import { resendOtp } from "../controllers/otp.controller.js";
 import { uploadUserPicture } from "../middlewares/multer.middleware.js";
@@ -68,5 +69,7 @@ router
 router
   .route("/reset-password")
   .patch(validateReqBody(resetPasswordSchema), resetPassword);
+
+router.route("/delete-account").delete(verifyAccessToken, deleteUser);
 
 export default router;
