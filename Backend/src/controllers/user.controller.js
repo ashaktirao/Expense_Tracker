@@ -205,36 +205,39 @@ const verifyUser = asyncHandler(async (req, res) => {
 
 const updateUser = asyncHandler(async (req, res) => {
   const payload = { ...req?.body };
+  const filePath = req?.file?.path;
 
   try {
     if (req.file) {
-      const deleteOldDP = await cloudinary.uploader.destroy(
-        req.user.defaultPicture,
-      );
-      if (!deleteOldDP) throw new ApiError(500, "Cloudinary delete failed");
+      // Extract public_id from the existing Cloudinary URL
+      const urlParts = req.user.defaultPicture?.split("/");
+      const publicIdWithExt = urlParts?.slice(-2).join("/");
+      const publicId = publicIdWithExt?.replace(/\.[^/.]+$/, "");
 
-      const defaultPicture = await cloudinary.uploader.upload(req?.file.path);
+      if (publicId) {
+        await cloudinary.uploader.destroy(publicId);
+      }
+
+      const defaultPicture = await cloudinary.uploader.upload(filePath, {
+        resource_type: "auto",
+      });
       if (!defaultPicture) throw new ApiError(500, "Cloudinary upload failed");
 
       payload.defaultPicture = defaultPicture.url;
     }
 
-    if (payload.email) payload.isVerified = false;
+    if (payload.email && payload.email !== req.user.email) {
+      payload.isVerified = false;
+    }
 
     const user = await User.findByIdAndUpdate(req.user._id, payload, {
       returnDocument: "after",
     }).select("-password -refreshToken");
     if (!user) throw new ApiError(500, "Profile update failed");
 
-    if (payload.email) {
-      const otp = await sendVerificationOtp(user);
-      if (!otp) throw new ApiError(500, "Otp sending failed");
-    }
-
-    res.status(201).json(new ApiResponse(201, "Profile updated", user));
+    res.status(200).json(new ApiResponse(200, "Profile updated", user));
   } finally {
-    if (req?.file.path && fs.existsSync(req?.file.path))
-      fs.unlinkSync(req?.file.path);
+    if (filePath && fs.existsSync(filePath)) fs.unlinkSync(filePath);
   }
 });
 
