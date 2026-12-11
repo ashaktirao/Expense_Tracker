@@ -16,6 +16,7 @@ import AuthLayout from "./layouts/AuthLayout.jsx";
 import SignUp from "./pages/auth/SignUp.jsx";
 import SignIn from "./pages/auth/SignIn.jsx";
 import EmailVerification from "./pages/auth/EmailVerification.jsx";
+import VerifiedRoute from "./components/auth/VerifiedRoute.jsx";
 
 import { createRoot } from "react-dom/client";
 import { createBrowserRouter, RouterProvider } from "react-router";
@@ -66,20 +67,25 @@ export const router = createBrowserRouter([
     Component: AppLayout,
     children: [
       {
-        path: "dashboard",
-        Component: Dashboard,
-      },
-      {
-        path: "expenses",
-        Component: Expenses,
-      },
-      {
-        path: "categories",
-        Component: Categories,
-      },
-      {
-        path: "budgets",
-        Component: Budgets,
+        Component: VerifiedRoute,
+        children: [
+          {
+            path: "dashboard",
+            Component: Dashboard,
+          },
+          {
+            path: "expenses",
+            Component: Expenses,
+          },
+          {
+            path: "categories",
+            Component: Categories,
+          },
+          {
+            path: "budgets",
+            Component: Budgets,
+          },
+        ],
       },
       {
         path: "settings",

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Navigate } from "react-router";
 import {
   Camera,
   Eye,
@@ -36,6 +37,9 @@ import {
   updateProfileSchema,
   changePasswordSchema,
 } from "@/validations/user.validation";
+import VerifyEmailDialog, {
+  OtpVerificationForm,
+} from "@/components/auth/VerifyEmailDialog";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -85,10 +89,35 @@ function FieldError({ message }) {
 }
 
 // ---------------------------------------------------------------------------
+// Email verification section (only rendered when user is unverified)
+// ---------------------------------------------------------------------------
+
+function VerificationSection({ user }) {
+  return (
+    <SettingsSection
+      title="Email verification"
+      description="Your account is unverified. Access to Dashboard, Expenses, Categories, and Budgets is restricted until you verify your email."
+    >
+      <div className="space-y-4">
+        <div className="flex items-start gap-2.5 rounded-lg border border-destructive/30 bg-destructive/5 px-3.5 py-2.5 text-xs text-destructive dark:bg-destructive/10">
+          <ShieldAlert className="mt-0.5 size-4 shrink-0" />
+          <p className="leading-relaxed">
+            Generate an OTP when you are ready, then enter the 6-digit code sent
+            to your email address to verify your account.
+          </p>
+        </div>
+
+        <OtpVerificationForm email={user?.email} />
+      </div>
+    </SettingsSection>
+  );
+}
+
+// ---------------------------------------------------------------------------
 // Profile section
 // ---------------------------------------------------------------------------
 
-function ProfileSection({ user }) {
+function ProfileSection({ user, onEmailChanged }) {
   const { mutate, isPending } = useUpdateUser();
   const fileRef = useRef(null);
 
@@ -137,6 +166,9 @@ function ProfileSection({ user }) {
       return;
     }
 
+    const emailChanged =
+      form.email.trim().toLowerCase() !== (user?.email ?? "").toLowerCase();
+
     const fd = new FormData();
     fd.append("fullname", form.fullname);
     fd.append("username", form.username);
@@ -147,6 +179,10 @@ function ProfileSection({ user }) {
       onSuccess: () => {
         setDirty(false);
         setFile(null);
+        setPreview(null);
+        if (emailChanged) {
+          onEmailChanged?.(form.email.trim().toLowerCase());
+        }
       },
     });
   }
@@ -456,11 +492,13 @@ function DangerZoneSection({ user }) {
           </div>
 
           <AlertDialog open={open} onOpenChange={handleOpenChange}>
-            <AlertDialogTrigger asChild>
-              <Button variant="destructive" size="sm" className="shrink-0">
-                <Trash2 className="size-3.5" />
-                Delete account
-              </Button>
+            <AlertDialogTrigger
+              render={
+                <Button variant="destructive" size="sm" className="shrink-0" />
+              }
+            >
+              <Trash2 className="size-3.5" />
+              Delete account
             </AlertDialogTrigger>
 
             <AlertDialogContent>
@@ -521,6 +559,7 @@ function DangerZoneSection({ user }) {
 
 function Settings() {
   const { data: user, isLoading } = useCurrentUser();
+  const [verifyDialogOpen, setVerifyDialogOpen] = useState(false);
 
   if (isLoading) {
     return (
@@ -528,6 +567,10 @@ function Settings() {
         <Loader2 className="size-5 animate-spin text-muted-foreground" />
       </div>
     );
+  }
+
+  if (!user) {
+    return <Navigate to="/authentication/login" replace />;
   }
 
   return (
@@ -544,7 +587,17 @@ function Settings() {
 
       {/* Sections */}
       <div className="space-y-8">
-        <ProfileSection user={user} />
+        {!user.isVerified && (
+          <>
+            <VerificationSection user={user} />
+            <Separator />
+          </>
+        )}
+
+        <ProfileSection
+          user={user}
+          onEmailChanged={() => setVerifyDialogOpen(true)}
+        />
 
         <Separator />
 
@@ -554,6 +607,14 @@ function Settings() {
 
         <DangerZoneSection user={user} />
       </div>
+
+      <VerifyEmailDialog
+        open={verifyDialogOpen}
+        onOpenChange={setVerifyDialogOpen}
+        email={user.email}
+        title="Verify your new email"
+        description="Your email was updated and your account is now unverified. Generate an OTP and enter the 6-digit code to restore access to Expenses, Categories, Dashboard, and Budgets."
+      />
     </div>
   );
 }
