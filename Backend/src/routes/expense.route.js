@@ -8,7 +8,9 @@ import {
   deleteBulkExpenses,
   reassignCategory,
 } from "../controllers/expense.controller.js";
-import  verifyAccessToken from "../middlewares/auth.middleware.js";
+import verifyAccessToken, {
+  requireVerified,
+} from "../middlewares/auth.middleware.js";
 import {
   validateReqBody,
   validateReqQuery,
@@ -25,9 +27,15 @@ const router = Router();
 
 router
   .route("/")
-  .post(verifyAccessToken, validateReqBody(addExpenseBodySchema), addExpense)
+  .post(
+    verifyAccessToken,
+    requireVerified,
+    validateReqBody(addExpenseBodySchema),
+    addExpense,
+  )
   .get(
     verifyAccessToken,
+    requireVerified,
     validateReqQuery(getAllExpensesQuerySchema),
     getAllExpenses,
   );
@@ -36,6 +44,7 @@ router
   .route("/bulk")
   .delete(
     verifyAccessToken,
+    requireVerified,
     validateReqBody(deleteBulkExpensesBodySchema),
     deleteBulkExpenses,
   );
@@ -43,18 +52,20 @@ router
   .route("/reassign-category")
   .patch(
     verifyAccessToken,
+    requireVerified,
     validateReqBody(reassignCategoryBodySchema),
     reassignCategory,
   );
 
 router
   .route("/:id")
-  .get(verifyAccessToken, getExpense)
+  .get(verifyAccessToken, requireVerified, getExpense)
   .patch(
     verifyAccessToken,
+    requireVerified,
     validateReqBody(updateExpenseBodySchema),
     updateExpense,
   )
-  .delete(verifyAccessToken, deleteExpense);
+  .delete(verifyAccessToken, requireVerified, deleteExpense);
 
 export default router;

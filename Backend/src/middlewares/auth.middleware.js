@@ -35,4 +35,12 @@ const verifyAccessToken = asyncHandler(async (req, _, next) => {
   }
 });
 
+const requireVerified = asyncHandler(async (req, _, next) => {
+  if (!req.user?.isVerified) {
+    throw new ApiError(403, "Please verify your email address first");
+  }
+  next();
+});
+
+export { requireVerified };
 export default verifyAccessToken;

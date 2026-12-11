@@ -1,5 +1,7 @@
 import { Router } from "express";
-import  verifyAccessToken  from "../middlewares/auth.middleware.js";
+import verifyAccessToken, {
+  requireVerified,
+} from "../middlewares/auth.middleware.js";
 import {
   getAllCategories,
   getCategory,
@@ -18,9 +20,10 @@ const router = Router();
 
 router
   .route("/")
-  .get(verifyAccessToken, getAllCategories)
+  .get(verifyAccessToken, requireVerified, getAllCategories)
   .post(
     verifyAccessToken,
+    requireVerified,
     uploadCategoryIcon.single("icon"),
     validateReqBody(createCategorySchema),
     addCategory,
@@ -28,8 +31,13 @@ router
 
 router
   .route("/:id")
-  .get(verifyAccessToken, getCategory)
-  .patch(verifyAccessToken, validateReqBody(updateCategorySchema), updateCategory)
-  .delete(verifyAccessToken, deleteCategory);
+  .get(verifyAccessToken, requireVerified, getCategory)
+  .patch(
+    verifyAccessToken,
+    requireVerified,
+    validateReqBody(updateCategorySchema),
+    updateCategory,
+  )
+  .delete(verifyAccessToken, requireVerified, deleteCategory);
 
 export default router;
