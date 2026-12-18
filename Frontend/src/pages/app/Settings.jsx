@@ -61,8 +61,8 @@ function getInitials(name = "") {
 
 function SettingsSection({ title, description, children }) {
   return (
-    <section className="grid gap-6 md:grid-cols-[1fr_2fr]">
-      <div className="space-y-1 md:pt-1">
+    <section className="grid min-w-0 gap-4 md:grid-cols-[1fr_2fr] md:gap-6">
+      <div className="min-w-0 space-y-1 md:pt-1">
         <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
           {title}
         </h2>
@@ -72,7 +72,7 @@ function SettingsSection({ title, description, children }) {
           </p>
         )}
       </div>
-      <div className="rounded-xl border border-gray-200 bg-white p-6 dark:border-sidebar-border dark:bg-sidebar">
+      <div className="min-w-0 rounded-xl border border-gray-200 bg-white p-4 sm:p-6 dark:border-sidebar-border dark:bg-sidebar">
         {children}
       </div>
     </section>
@@ -301,7 +301,12 @@ function ProfileSection({ user, onEmailChanged }) {
         </div>
 
         <div className="flex justify-end">
-          <Button type="submit" disabled={isPending || !dirty} size="sm">
+          <Button
+            type="submit"
+            disabled={isPending || !dirty}
+            size="sm"
+            className="w-full sm:w-auto"
+          >
             {isPending && <Spinner data-icon="inline-start" />}
             Save changes
           </Button>
@@ -418,7 +423,12 @@ function PasswordSection() {
         ))}
 
         <div className="flex justify-end pt-1">
-          <Button type="submit" disabled={isPending || !allFilled} size="sm">
+          <Button
+            type="submit"
+            disabled={isPending || !allFilled}
+            size="sm"
+            className="w-full sm:w-auto"
+          >
             {isPending && <Spinner data-icon="inline-start" />}
             Update password
           </Button>
@@ -468,7 +478,7 @@ function DangerZoneSection({ user }) {
             size="sm"
             onClick={() => logout()}
             disabled={loggingOut}
-            className="shrink-0"
+            className="w-full shrink-0 sm:w-auto"
           >
             {loggingOut ? (
               <Spinner data-icon="inline-start" />
@@ -494,7 +504,11 @@ function DangerZoneSection({ user }) {
           <AlertDialog open={open} onOpenChange={handleOpenChange}>
             <AlertDialogTrigger
               render={
-                <Button variant="destructive" size="sm" className="shrink-0" />
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  className="w-full shrink-0 sm:w-auto"
+                />
               }
             >
               <Trash2 className="size-3.5" />
@@ -574,7 +588,7 @@ function Settings() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-11">
+    <div className="mx-auto w-full min-w-0 max-w-4xl px-4 py-6 sm:px-11 sm:py-8">
       {/* Page header */}
       <div className="mb-8">
         <h1 className="font-poppins text-2xl font-bold text-gray-900 dark:text-white">
