@@ -588,7 +588,7 @@ function Settings() {
   }
 
   return (
-    <div className="mx-auto w-full min-w-0 max-w-4xl px-4 py-6 sm:px-11 sm:py-8">
+    <div className="mx-auto w-full min-w-0 max-w-5xl px-4 py-6 sm:px-11 sm:py-8">
       {/* Page header */}
       <div className="mb-8">
         <h1 className="font-poppins text-2xl font-bold text-gray-900 dark:text-white">
