@@ -3,6 +3,7 @@ import { Moon, Sun } from "lucide-react";
 import useTheme from "../../../hooks/useTheme.js";
 import PublicSidebar from "./PublicSidebar.jsx";
 import Logo from "../../customUI/Logo.jsx";
+import { Button } from "@/components/ui/button";
 
 function PublicNavbar() {
   const navigate = useNavigate();
@@ -14,50 +15,66 @@ function PublicNavbar() {
   ];
 
   const linkClassName = ({ isActive }) =>
-    `rounded-lg px-3 py-2 transition-colors ${
+    `rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
       isActive
-        ? "bg-myGreenMD/10 text-myGreenMD dark:bg-myGreenSM/10 dark:text-myGreenSM"
-        : "text-gray-700 hover:bg-gray-100 hover:text-myGreenMD dark:text-gray-200 dark:hover:bg-gray-800 dark:hover:text-myGreenSM"
+        ? "bg-myGreenMD/10 text-myGreenMD font-semibold"
+        : "text-muted-foreground hover:bg-muted hover:text-foreground"
     }`;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-gray-200/80 bg-white/85 shadow-sm backdrop-blur-md dark:border-gray-800/80 dark:bg-gray-950/85">
-      <div className="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center gap-2 justify-center">
+    <header className="sticky top-0 z-40 w-full border-b border-gray-200 bg-white/95 backdrop-blur-sm dark:border-sidebar-border dark:bg-sidebar/95">
+      <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+        <div className="flex min-w-0 items-center gap-2">
           <PublicSidebar />
-          <Logo />
+          <Logo className="text-lg sm:text-2xl" />
         </div>
 
-        <nav className=" flex items-center gap-1" aria-label="Main navigation">
-          <div className="hidden md:flex">
+        <nav
+          className="flex items-center gap-1 sm:gap-2"
+          aria-label="Main navigation"
+        >
+          <div className="hidden items-center gap-1 md:flex">
             {navItems.map((item) => (
               <NavLink key={item.to} to={item.to} className={linkClassName}>
                 {item.label}
               </NavLink>
             ))}
           </div>
-          <button
+
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
             onClick={toggleTheme}
-            className="ml-2 flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white"
+            className="cursor-pointer rounded-lg text-muted-foreground hover:text-foreground md:ml-1"
             aria-label={`Switch to ${theme === "light" ? "dark" : "light"} theme`}
           >
-            {theme === "light" ? <Moon size={19} /> : <Sun size={19} />}
-          </button>
+            {theme === "light" ? (
+              <Moon className="size-4" />
+            ) : (
+              <Sun className="size-4" />
+            )}
+          </Button>
         </nav>
 
         <div className="hidden items-center gap-2 md:flex">
-          <button
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
             onClick={() => navigate("/authentication/login")}
-            className="cursor-pointer rounded-lg px-3 py-2 font-semibold text-myGreenMD transition-colors hover:bg-myGreenMD/10 dark:text-myGreenSM dark:hover:bg-myGreenSM/10"
+            className="cursor-pointer font-medium"
           >
             Sign In
-          </button>
-          <button
+          </Button>
+          <Button
+            type="button"
+            size="sm"
             onClick={() => navigate("/authentication/register")}
-            className="cursor-pointer rounded-full bg-gradient-to-r from-myGreenMD to-myGreenSM px-5 py-2.5 font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md active:translate-y-0"
+            className="cursor-pointer bg-myGreenMD px-4 font-semibold text-white hover:bg-myGreenLG"
           >
             Sign Up
-          </button>
+          </Button>
         </div>
       </div>
     </header>

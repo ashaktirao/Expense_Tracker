@@ -1,17 +1,21 @@
+import { useEffect } from "react";
 import { useNavigate } from "react-router";
 import { useQuery } from "@tanstack/react-query";
+import { toast } from "react-toastify";
+import {
+  ArrowRight,
+  CheckCircle2,
+  LayoutGrid,
+  LineChart,
+  Lock,
+  PiggyBank,
+  TrendingUp,
+  Wallet,
+} from "lucide-react";
 import { getUser } from "../../api/user.api.js";
 import Loader from "../../components/customUI/Loader.jsx";
-import {
-  FaChartLine,
-  FaPiggyBank,
-  FaWallet,
-  FaCheckCircle,
-  FaArrowRight,
-} from "react-icons/fa";
-import { MdTrendingUp, MdCategory } from "react-icons/md";
-import { toast } from "react-toastify";
 import FinanceVisual from "../../components/customUI/FinanceVisual.jsx";
+import { Button } from "@/components/ui/button";
 
 function Home() {
   const navigate = useNavigate();
@@ -22,65 +26,49 @@ function Home() {
     retry: false,
   });
 
-  if (data) {
-    navigate("/dashboard");
-    toast.success(`Welcome back, ${data?.user?.username}!`);
-  }
+  useEffect(() => {
+    if (data) {
+      toast.success(`Welcome back, ${data?.user?.username}!`);
+      navigate("/dashboard");
+    }
+  }, [data, navigate]);
 
   const features = [
     {
-      icon: FaWallet,
+      icon: Wallet,
       title: "Track Expenses",
       description:
         "Monitor all your expenses in one place with detailed categorization",
-      color: "from-blue-500/10 to-blue-600/10",
-      borderColor: "border-blue-200",
-      iconColor: "text-blue-600",
     },
     {
-      icon: FaChartLine,
+      icon: LineChart,
       title: "Visual Analytics",
       description:
         "Beautiful charts and graphs to understand your spending patterns",
-      color: "from-purple-500/10 to-purple-600/10",
-      borderColor: "border-purple-200",
-      iconColor: "text-purple-600",
     },
     {
-      icon: FaPiggyBank,
+      icon: PiggyBank,
       title: "Budget Management",
       description:
         "Set budgets and get alerts when you're about to exceed limits",
-      color: "from-green-500/10 to-green-600/10",
-      borderColor: "border-green-200",
-      iconColor: "text-myGreenMD",
     },
     {
-      icon: MdCategory,
+      icon: LayoutGrid,
       title: "Smart Categories",
       description:
         "Organize expenses with customizable categories for better insights",
-      color: "from-orange-500/10 to-orange-600/10",
-      borderColor: "border-orange-200",
-      iconColor: "text-orange-600",
     },
     {
-      icon: MdTrendingUp,
+      icon: TrendingUp,
       title: "Financial Reports",
       description:
         "Generate comprehensive reports to analyze your financial health",
-      color: "from-pink-500/10 to-pink-600/10",
-      borderColor: "border-pink-200",
-      iconColor: "text-pink-600",
     },
     {
-      icon: FaCheckCircle,
+      icon: CheckCircle2,
       title: "Goal Tracking",
       description:
         "Set and track financial goals to achieve your savings objectives",
-      color: "from-cyan-500/10 to-cyan-600/10",
-      borderColor: "border-cyan-200",
-      iconColor: "text-cyan-600",
     },
   ];
 
@@ -88,174 +76,160 @@ function Home() {
     {
       label: "Active Users",
       value: "10K+",
-      gradient: "from-myGreenMD to-myGreenSM",
     },
     {
       label: "Expenses Tracked",
       value: "500K+",
-      gradient: "from-blue-500 to-blue-600",
     },
     {
       label: "Money Saved",
       value: "$2M+",
-      gradient: "from-purple-500 to-purple-600",
     },
   ];
 
-  return isPending ? (
-    <Loader text="Loading..." />
-  ) : (
-    <div className="w-full min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-100 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950 overflow-y-auto">
-      {/* Main Content */}
-      <div className="px-8 py-12">
+  if (isPending) {
+    return <Loader text="Loading..." />;
+  }
+
+  return (
+    <main className="w-full flex-1 bg-gray-50 dark:bg-black">
+      <div className="mx-auto max-w-6xl space-y-12 px-4 py-8 sm:space-y-16 sm:px-6 sm:py-12 lg:px-8 xl:max-w-7xl">
         {/* Hero Section */}
-        <div className="max-w-6xl mx-auto mb-16">
-          <div className="grid grid-cols-2 gap-12 items-center">
-            {/* Left Content */}
-            <div className="space-y-6">
-              <div className="space-y-3">
-                <h1 className="text-5xl font-bold text-gray-900 dark:text-white font-poppins leading-tight">
-                  Take Control of Your{" "}
-                  <span className="bg-gradient-to-r from-myGreenMD to-myGreenSM bg-clip-text text-transparent">
-                    Finances
-                  </span>
-                </h1>
-                <p className="text-lg text-gray-600 dark:text-gray-400">
-                  Smart expense tracking and budget management to help you
-                  achieve your financial goals
-                </p>
-              </div>
-
-              <div className="flex gap-4 pt-4">
-                <button
-                  onClick={() => navigate("/authentication/register")}
-                  className="px-8 py-3.5 bg-gradient-to-r from-myGreenMD to-myGreenSM text-white font-semibold rounded-full hover:shadow-xl hover:scale-[1.02] active:scale-95 transition-all flex items-center gap-2 group cursor-pointer"
-                >
-                  Get Started
-                  <FaArrowRight className="group-hover:translate-x-1 transition-transform" />
-                </button>
-                <button
-                  onClick={() => navigate("/authentication/login")}
-                  className="px-8 py-3.5 border-2 border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 font-semibold rounded-full hover:border-myGreenMD hover:text-myGreenM cursor-pointer hover:bg-myGreenMD/5 transition-all"
-                >
-                  Sign In
-                </button>
-              </div>
-
-              {/* Trust Badges */}
-              <div className="flex gap-6 pt-4">
-                <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 rounded-full bg-myGreenMD"></div>
-                  <span className="text-sm text-gray-600 dark:text-gray-400">
-                    <span className="font-semibold text-gray-900 dark:text-white">
-                      Free
-                    </span>{" "}
-                    to use
-                  </span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 rounded-full bg-myGreenMD"></div>
-                  <span className="text-sm text-gray-600 dark:text-gray-400">
-                    <span className="font-semibold text-gray-900 dark:text-white">
-                      Secure
-                    </span>{" "}
-                    & Private
-                  </span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 rounded-full bg-myGreenMD"></div>
-                  <span className="text-sm text-gray-600 dark:text-gray-400">
-                    <span className="font-semibold text-gray-900 dark:text-white">
-                      Always
-                    </span>{" "}
-                    Updated
-                  </span>
-                </div>
-              </div>
+        <section className="grid grid-cols-1 items-center gap-8 lg:grid-cols-2 lg:gap-12">
+          {/* Left Content */}
+          <div className="min-w-0 space-y-6">
+            <div className="space-y-3">
+              <h1 className="font-poppins text-3xl leading-tight font-bold tracking-tight text-gray-900 sm:text-4xl lg:text-5xl dark:text-white">
+                Take Control of Your{" "}
+                <span className="text-myGreenMD">Finances</span>
+              </h1>
+              <p className="max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+                Smart expense tracking and budget management to help you achieve
+                your financial goals
+              </p>
             </div>
 
-            {/* Right Image */}
+            <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center sm:gap-4">
+              <Button
+                type="button"
+                size="lg"
+                onClick={() => navigate("/authentication/register")}
+                className="group h-11 w-full cursor-pointer bg-myGreenMD px-6 text-sm font-semibold text-white hover:bg-myGreenLG sm:w-auto"
+              >
+                Get Started
+                <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="lg"
+                onClick={() => navigate("/authentication/login")}
+                className="h-11 w-full cursor-pointer px-6 text-sm font-semibold sm:w-auto"
+              >
+                Sign In
+              </Button>
+            </div>
+
+            {/* Trust Badges */}
+            <div className="flex flex-wrap gap-x-6 gap-y-2 pt-2">
+              <div className="flex items-center gap-2">
+                <span className="size-2 rounded-full bg-myGreenMD" />
+                <span className="text-sm text-muted-foreground">
+                  <span className="font-semibold text-foreground">Free</span> to
+                  use
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="size-2 rounded-full bg-myGreenMD" />
+                <span className="text-sm text-muted-foreground">
+                  <span className="font-semibold text-foreground">Secure</span>{" "}
+                  &amp; Private
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="size-2 rounded-full bg-myGreenMD" />
+                <span className="text-sm text-muted-foreground">
+                  <span className="font-semibold text-foreground">Always</span>{" "}
+                  Updated
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Right Visual */}
+          <div className="min-w-0 p-3 sm:p-5 ">
             <FinanceVisual />
           </div>
-        </div>
+        </section>
 
         {/* Statistics Section */}
-        <div className="max-w-6xl mx-auto mb-16">
-          <div className="grid grid-cols-3 gap-6">
-            {stats.map((stat, idx) => (
+        <section aria-label="Highlights">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-6">
+            {stats.map((stat) => (
               <div
-                key={idx}
-                className={`p-6 rounded-2xl bg-gradient-to-br ${stat.gradient} text-white shadow-lg`}
+                key={stat.label}
+                className="min-w-0 rounded-xl border border-gray-200 bg-white p-5 sm:p-6 dark:border-sidebar-border dark:bg-sidebar"
               >
-                <p className="text-sm font-semibold opacity-90 mb-2">
-                  {stat.label}
+                <div className="flex items-center gap-2">
+                  <span className="size-2 rounded-full bg-myGreenMD" />
+                  <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                    {stat.label}
+                  </p>
+                </div>
+                <p className="mt-2 font-poppins text-3xl font-bold tracking-tight text-gray-900 tabular-nums sm:text-4xl dark:text-white">
+                  {stat.value}
                 </p>
-                <p className="text-4xl font-bold">{stat.value}</p>
               </div>
             ))}
           </div>
-        </div>
+        </section>
 
         {/* Features Section */}
-        <div className="max-w-6xl mx-auto mb-16">
-          <div className="text-center mb-12 space-y-3">
-            <h2 className="text-4xl font-bold text-gray-900 dark:text-white font-poppins">
+        <section>
+          <div className="mb-8 space-y-2 text-center sm:mb-10">
+            <h2 className="font-poppins text-2xl font-bold text-gray-900 sm:text-3xl lg:text-4xl dark:text-white">
               Powerful Features
             </h2>
-            <p className="text-lg text-gray-600 dark:text-gray-400">
+            <p className="text-sm text-muted-foreground sm:text-base lg:text-lg">
               Everything you need to manage your finances effectively
             </p>
           </div>
 
-          <div className="grid grid-cols-3 gap-6">
-            {features.map((feature, idx) => {
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 lg:gap-6">
+            {features.map((feature) => {
               const IconComponent = feature.icon;
               return (
-                <div
-                  key={idx}
-                  className={`p-6 rounded-2xl bg-gradient-to-br ${feature.color} dark:from-white/5 dark:to-white/5 border ${feature.borderColor} dark:border-gray-800 hover:shadow-lg transition-all hover:-translate-y-1 group cursor-pointer`}
+                <article
+                  key={feature.title}
+                  className="min-w-0 rounded-xl border border-gray-200 bg-white p-5 transition-colors hover:border-gray-300 sm:p-6 dark:border-sidebar-border dark:bg-sidebar dark:hover:border-white/20"
                 >
-                  <div
-                    className={`w-12 h-12 rounded-xl bg-white/60 dark:bg-white/10 flex items-center justify-center mb-4 group-hover:bg-white dark:group-hover:bg-white/20 transition-colors ${feature.iconColor}`}
-                  >
-                    <IconComponent size={24} />
+                  <div className="mb-4 flex size-10 items-center justify-center rounded-lg bg-myGreenMD/10 text-myGreenMD">
+                    <IconComponent className="size-5" />
                   </div>
-                  <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">
+                  <h3 className="font-poppins text-base font-semibold text-gray-900 sm:text-lg dark:text-white">
                     {feature.title}
                   </h3>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">
+                  <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
                     {feature.description}
                   </p>
-                </div>
+                </article>
               );
             })}
           </div>
-        </div>
+        </section>
 
         {/* Locked Features Notice */}
-        <div className="max-w-6xl mx-auto mb-16">
-          <div className="bg-gradient-to-r from-blue-50/50 to-blue-100/50 dark:from-blue-500/10 dark:to-blue-600/10 border border-blue-200/50 dark:border-blue-500/20 rounded-2xl p-8">
-            <div className="flex items-center gap-4">
-              <div className="p-3 bg-blue-500/10 dark:bg-blue-500/20 rounded-xl">
-                <svg
-                  className="w-6 h-6 text-blue-600 dark:text-blue-400"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
-                  />
-                </svg>
+        <section>
+          <div className="rounded-xl border border-gray-200 bg-white p-5 sm:p-7 dark:border-sidebar-border dark:bg-sidebar">
+            <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+              <div className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-myGreenMD/10 text-myGreenMD">
+                <Lock className="size-5" />
               </div>
-              <div className="flex-1">
-                <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-1">
+              <div className="min-w-0 flex-1">
+                <h3 className="font-poppins text-base font-semibold text-gray-900 sm:text-lg dark:text-white">
                   Premium Features Unlocked After Sign Up
                 </h3>
-                <p className="text-sm text-gray-600 dark:text-gray-400">
+                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
                   All advanced features like detailed analytics, budget
                   management, and financial reports are available after you
                   create an account and log in.
@@ -263,46 +237,49 @@ function Home() {
               </div>
             </div>
           </div>
-        </div>
+        </section>
 
         {/* CTA Section */}
-        <div className="max-w-6xl mx-auto">
-          <div className="bg-gradient-to-r from-myGreenMD to-myGreenSM rounded-3xl p-12 text-center text-white shadow-xl">
-            <h2 className="text-4xl font-bold mb-4 font-poppins">
+        <section>
+          <div className="rounded-2xl border border-myGreenMD/20 bg-[#163f29] p-6 text-center text-white sm:p-10 lg:p-12 dark:bg-[#10261b]">
+            <h2 className="font-poppins text-2xl font-bold sm:text-3xl lg:text-4xl">
               Ready to Manage Your Finances?
             </h2>
-            <p className="text-green-100 mb-8 text-lg max-w-2xl mx-auto">
+            <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-green-100/90 sm:text-base lg:text-lg">
               Join thousands of users who are taking control of their financial
               future with XseTrack
             </p>
-            <div className="flex gap-4 justify-center">
-              <button
+            <div className="mt-6 flex flex-col justify-center gap-3 sm:mt-8 sm:flex-row sm:gap-4">
+              <Button
+                type="button"
+                size="lg"
                 onClick={() => navigate("/authentication/register")}
-                className="px-8 py-3.5 bg-white text-myGreenMD font-semibold rounded-full hover:shadow-lg hover:scale-[1.02] active:scale-95 transition-all cursor-pointer
-                "
+                className="h-11 w-full cursor-pointer bg-white px-6 text-sm font-semibold text-[#14570f] hover:bg-gray-100 sm:w-auto"
               >
                 Create Free Account
-              </button>
-              <button
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="lg"
                 onClick={() => navigate("/authentication/login")}
-                className="px-8 py-3.5 border-2 border-white text-white font-semibold rounded-full hover:bg-white/10 transition-all cursor-pointer
-                "
+                className="h-11 w-full cursor-pointer border-white/40 bg-transparent px-6 text-sm font-semibold text-white hover:bg-white/10 hover:text-white sm:w-auto"
               >
                 Sign In
-              </button>
+              </Button>
             </div>
           </div>
-        </div>
+        </section>
 
         {/* Footer */}
-        <div className="max-w-6xl mx-auto mt-16 pt-8 border-t border-gray-200 dark:border-gray-800 text-center text-gray-600 dark:text-gray-400 text-sm">
+        <footer className="border-t border-border pt-6 text-center text-xs text-muted-foreground sm:pt-8 sm:text-sm">
           <p>
             © 2026 XseTrack. All rights reserved. | Secure • Private • Open
             Source
           </p>
-        </div>
+        </footer>
       </div>
-    </div>
+    </main>
   );
 }
 

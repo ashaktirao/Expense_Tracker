@@ -1,3 +1,5 @@
+import { NavLink, useNavigate } from "react-router";
+import { Info, Mail, PanelsTopLeft, X } from "lucide-react";
 import {
   Drawer,
   DrawerClose,
@@ -9,74 +11,128 @@ import {
   DrawerTrigger,
 } from "@/components/ui/drawer";
 import { Button } from "@/components/ui/button";
-import { PanelsTopLeft } from "lucide-react";
 import Logo from "../../customUI/Logo.jsx";
-import { NavLink } from "react-router";
 
 function PublicSidebar() {
-  return (
-    <>
-      {" "}
-      <div className="md:hidden flex">
-        <Drawer swipeDirection="left">
-          <DrawerTrigger
-            render={
-              <button>
-                <PanelsTopLeft className="dark:text-white size-5" />
-              </button>
-            }
-          />
-          <DrawerContent className="dark:bg-black w-[70%]">
-            <DrawerHeader>
-              <DrawerTitle className="dark:text-white">
-                <Logo />
-              </DrawerTitle>
-              <DrawerDescription className="text-gray-500 dark:text-gray-400">
-                want to know more about XseTrack? check out the about page!
-              </DrawerDescription>
-            </DrawerHeader>
-            <div className="flex-1 p-4 mt-5">
-              <div className="size-full gap-5 justify-start flex-col flex dark:text-white text-black">
-                <NavLink to="/about">
-                  <DrawerClose className="text-lg font-medium hover:underline">
-                    About
-                  </DrawerClose>
-                </NavLink>
-                <NavLink to="/contact">
-                  <DrawerClose className="text-lg font-medium hover:underline">
-                    Contact
-                  </DrawerClose>
-                </NavLink>
+  const navigate = useNavigate();
 
-                <NavLink to="/authentication/register">
-                  <DrawerClose
-                    render={
-                      <Button variant="default" className="w-full rounded-full">
-                        Get Started
-                      </Button>
-                    }
-                  />
-                </NavLink>
-                <NavLink to="/authentication/login">
-                  <DrawerClose
-                    render={
-                      <Button variant="outline" className="w-full rounded-full">
-                        Sign In
-                      </Button>
-                    }
-                  />
-                </NavLink>
-              </div>
+  const navLinks = [
+    { label: "About", to: "/about", icon: Info },
+    { label: "Contact", to: "/contact", icon: Mail },
+  ];
+
+  return (
+    <div className="flex md:hidden">
+      <Drawer swipeDirection="left">
+        <DrawerTrigger
+          render={
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label="Open navigation menu"
+              className="cursor-pointer rounded-lg text-muted-foreground hover:text-foreground"
+            >
+              <PanelsTopLeft className="size-5" />
+            </Button>
+          }
+        />
+        <DrawerContent className="w-[78%] max-w-xs border-gray-200 bg-white dark:border-sidebar-border dark:bg-sidebar">
+          <DrawerHeader className="flex-row items-start justify-between gap-2 border-b border-border pb-3 text-left">
+            <div className="space-y-1">
+              <DrawerTitle>
+                <DrawerClose
+                  nativeButton={false}
+                  render={<span className="inline-flex cursor-pointer" />}
+                >
+                  <Logo className="text-lg" />
+                </DrawerClose>
+              </DrawerTitle>
+              <DrawerDescription className="text-xs leading-relaxed text-muted-foreground">
+                Want to know more about XseTrack? Check out the pages below.
+              </DrawerDescription>
             </div>
-            <DrawerFooter>
+
+            <DrawerClose
+              render={
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label="Close navigation menu"
+                >
+                  <X className="size-4" />
+                </Button>
+              }
+            />
+          </DrawerHeader>
+
+          <nav className="flex-1 space-y-1.5 p-4" aria-label="Mobile navigation">
+            {navLinks.map(({ label, to, icon: Icon }) => (
               <DrawerClose
-                render={<Button className="rounded-full">Close</Button>}
+                key={to}
+                nativeButton={false}
+                render={
+                  <NavLink
+                    to={to}
+                    className={({ isActive }) =>
+                      `flex h-11 w-full items-center gap-3 rounded-lg px-3 text-sm transition-colors ${
+                        isActive
+                          ? "bg-myGreenMD/10 font-semibold text-myGreenMD"
+                          : "font-medium text-foreground/85 hover:bg-muted hover:text-foreground"
+                      }`
+                    }
+                  />
+                }
+              >
+                <Icon className="size-4 shrink-0" />
+                <span>{label}</span>
+              </DrawerClose>
+            ))}
+
+            <div className="space-y-2 border-t border-border pt-4">
+              <DrawerClose
+                render={
+                  <Button
+                    type="button"
+                    onClick={() => navigate("/authentication/register")}
+                    className="h-10 w-full cursor-pointer bg-myGreenMD font-semibold text-white hover:bg-myGreenLG"
+                  >
+                    Get Started
+                  </Button>
+                }
               />
-            </DrawerFooter>
-          </DrawerContent>
-        </Drawer>
-      </div>
-    </>
+              <DrawerClose
+                render={
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => navigate("/authentication/login")}
+                    className="h-10 w-full cursor-pointer"
+                  >
+                    Sign In
+                  </Button>
+                }
+              />
+            </div>
+          </nav>
+
+          <DrawerFooter className="border-t border-border pt-3">
+            <DrawerClose
+              render={
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="h-9 w-full cursor-pointer text-muted-foreground"
+                >
+                  Close
+                </Button>
+              }
+            />
+          </DrawerFooter>
+        </DrawerContent>
+      </Drawer>
+    </div>
   );
 }
 
