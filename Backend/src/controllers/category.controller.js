@@ -7,11 +7,25 @@ import Expense from "../models/expense.model.js";
 
 import { v2 as cloudinary } from "cloudinary";
 import fs from "fs";
+import {
+  getCachedCategories,
+  setCachedCategories,
+  invalidateUserCategories,
+  invalidateUserDashboard,
+} from "../services/cache.service.js";
 
 const getAllCategories = asyncHandler(async (req, res) => {
+  const cached = await getCachedCategories(req.user._id);
+  if (cached) {
+    return res.json(new ApiResponse(200, "All categories", cached));
+  }
+
   const category = await Category.find({
     $or: [{ userId: req.user._id }, { userId: null }],
-  });
+  }).lean();
+
+  await setCachedCategories(req.user._id, category);
+
   return res.json(new ApiResponse(200, "All categories", category));
 });
 
@@ -45,6 +59,8 @@ const addCategory = asyncHandler(async (req, res) => {
     }
     const category = await Category.create(categoryData);
     if (!category) throw new ApiError(500, "Category not created");
+
+    await invalidateUserCategories(req.user._id);
 
     return res
       .status(201)
@@ -92,6 +108,11 @@ const updateCategory = asyncHandler(async (req, res) => {
     { returnDocument: "after", runValidators: true },
   );
 
+  await Promise.all([
+    invalidateUserCategories(req.user._id),
+    invalidateUserDashboard(req.user._id),
+  ]);
+
   res
     .status(200)
     .json(new ApiResponse(200, "Category name changed", updatedCategory));
@@ -115,6 +136,11 @@ const deleteCategory = asyncHandler(async (req, res) => {
     userId: req.user._id,
   });
   if (!deletedCategory) throw new ApiError(400, "Category does not exists");
+
+  await Promise.all([
+    invalidateUserCategories(req.user._id),
+    invalidateUserDashboard(req.user._id),
+  ]);
 
   res.status(200).json(new ApiResponse(200, "category deleted"));
 });

@@ -18,6 +18,10 @@ import {
 import Category from "../models/category.model.js";
 import Expense from "../models/expense.model.js";
 import mongoose from "mongoose";
+import {
+  invalidateAuthUser,
+  invalidateAllUserCache,
+} from "../services/cache.service.js";
 
 const getCurrentUser = asyncHandler(async (req, res) => {
   res.json({ message: "This is a protected route", user: req.user });
@@ -135,6 +139,7 @@ const logoutUser = asyncHandler(async (req, res) => {
   await User.findByIdAndUpdate(req.user._id, {
     $unset: { refreshToken: 1 },
   });
+  await invalidateAuthUser(req.user._id);
 
   res
     .status(200)
@@ -200,6 +205,8 @@ const verifyUser = asyncHandler(async (req, res) => {
     await session.endSession();
   }
 
+  await invalidateAuthUser(req.user._id);
+
   return res.status(201).json(new ApiResponse(200, "Email verified"));
 });
 
@@ -235,6 +242,8 @@ const updateUser = asyncHandler(async (req, res) => {
     }).select("-password -refreshToken");
     if (!user) throw new ApiError(500, "Profile update failed");
 
+    await invalidateAuthUser(req.user._id);
+
     res.status(200).json(new ApiResponse(200, "Profile updated", user));
   } finally {
     if (filePath && fs.existsSync(filePath)) fs.unlinkSync(filePath);
@@ -254,6 +263,8 @@ const changePassword = asyncHandler(async (req, res) => {
   const updatedUser = await user.save();
 
   if (!updatedUser) throw new ApiError(500, "Password hasn't changed");
+
+  await invalidateAuthUser(req.user._id);
 
   res.status(201).json(new ApiResponse(201, "Password changed succussfully"));
 });
@@ -320,6 +331,8 @@ const resetPassword = asyncHandler(async (req, res) => {
     await session.endSession();
   }
 
+  await invalidateAuthUser(user._id);
+
   res.status(200).json(new ApiResponse(200, "Password changed successfully"));
 });
 
@@ -336,6 +349,8 @@ const deleteUser = asyncHandler(async (req, res) => {
       });
       if (!deletedUser) throw new ApiError(500, "User deletion failed");
     });
+
+    await invalidateAllUserCache(req.user._id);
 
     res.status(200).json(new ApiResponse(200, "User deleted successfully"));
   } finally {

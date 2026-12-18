@@ -2,6 +2,11 @@ import User from "../models/user.model.js";
 import ApiError from "../utils/ApiError.js";
 import asyncHandler from "../utils/asyncHandler.js";
 import jwt from "jsonwebtoken";
+import mongoose from "mongoose";
+import {
+  getCachedAuthUser,
+  setCachedAuthUser,
+} from "../services/cache.service.js";
 
 const verifyAccessToken = asyncHandler(async (req, _, next) => {
   try {
@@ -19,13 +24,23 @@ const verifyAccessToken = asyncHandler(async (req, _, next) => {
       process.env.ACCESS_TOKEN_SECRET,
     );
 
-    // Finding User through decoded token
-    const user = await User.findById(decodedToken?._id).select(
-      "-password -refreshToken",
-    );
+    if (!decodedToken?._id || !mongoose.isValidObjectId(decodedToken._id)) {
+      throw new ApiError(401, "Invalid Access Token");
+    }
 
-    // Error Check: User exists or not
-    if (!user) throw new ApiError(401, "Invalid Access Token");
+    // Try Redis cache first; keep _id as ObjectId so downstream aggregates match cleanly
+    let user = await getCachedAuthUser(decodedToken._id);
+    if (user) {
+      user._id = new mongoose.Types.ObjectId(user._id);
+    } else {
+      user = await User.findById(decodedToken._id)
+        .select("-password -refreshToken")
+        .lean();
+
+      if (!user) throw new ApiError(401, "Invalid Access Token");
+
+      await setCachedAuthUser(user._id, user);
+    }
 
     // Sending user through request
     req.user = user;
