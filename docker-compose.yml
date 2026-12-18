@@ -43,6 +43,7 @@ services:
     environment:
       - PORT=4000
       - MONGODB_URI=mongodb://mongo:27017/XseTrack?replicaSet=rs0&directConnection=true
+      - REDIS_URL=redis://redis:6379
     volumes:
       - ./Backend:/usr/src/app
       - /usr/src/app/node_modules
