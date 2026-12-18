@@ -35,25 +35,31 @@ function VerifiedRoute() {
   if (!user.isVerified) {
     return (
       <>
-        <div className="mx-auto w-full max-w-4xl px-4 py-12 sm:px-11">
-          <div className="flex flex-col items-center rounded-xl border border-gray-200 bg-white px-6 py-12 text-center dark:border-sidebar-border dark:bg-sidebar">
+        <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-11 sm:py-12">
+          <div className="flex flex-col items-center rounded-xl border border-gray-200 bg-white px-4 py-8 text-center sm:px-6 sm:py-12 dark:border-sidebar-border dark:bg-sidebar">
             <div className="mb-4 flex size-12 items-center justify-center rounded-full bg-destructive/10 text-destructive">
               <ShieldAlert className="size-6" />
             </div>
 
-            <h1 className="font-poppins text-xl font-semibold text-gray-900 dark:text-white">
+            <h1 className="font-poppins text-lg font-semibold text-gray-900 sm:text-xl dark:text-white">
               Email verification required
             </h1>
 
-            <p className="mt-2 max-w-md text-sm text-muted-foreground">
+            <p className="mt-2 max-w-md text-sm break-words text-muted-foreground">
               Your account (
-              <span className="font-medium text-foreground">{user.email}</span>)
-              is not verified yet. Verify your email address to access
+              <span className="font-medium break-all text-foreground">
+                {user.email}
+              </span>
+              ) is not verified yet. Verify your email address to access
               Dashboard, Expenses, Categories, and Budgets.
             </p>
 
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-              <Button size="sm" onClick={() => setDialogOpen(true)}>
+            <div className="mt-6 flex w-full flex-col items-center justify-center gap-2.5 sm:w-auto sm:flex-row sm:gap-3">
+              <Button
+                size="sm"
+                onClick={() => setDialogOpen(true)}
+                className="w-full sm:w-auto"
+              >
                 <MailCheck className="size-3.5" />
                 Verify email
               </Button>
@@ -61,6 +67,7 @@ function VerifiedRoute() {
                 variant="outline"
                 size="sm"
                 onClick={() => navigate("/settings")}
+                className="w-full sm:w-auto"
               >
                 <Settings className="size-3.5" />
                 Account settings

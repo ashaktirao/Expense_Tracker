@@ -137,7 +137,7 @@ function OtpVerificationForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
       {/* Target email + explicit Generate/Send OTP trigger */}
-      <div className="flex flex-col gap-3 rounded-lg border border-border bg-muted/40 p-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex min-w-0 flex-col gap-3 rounded-lg border border-border bg-muted/40 p-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-center gap-2.5">
           <Mail className="size-4 shrink-0 text-muted-foreground" />
           <div className="min-w-0">
@@ -156,7 +156,7 @@ function OtpVerificationForm({
           size="sm"
           onClick={handleGenerateOtp}
           disabled={isSending || cooldown > 0 || !email}
-          className="shrink-0"
+          className="w-full shrink-0 sm:w-auto"
         >
           {isSending ? (
             <Spinner data-icon="inline-start" />
@@ -181,7 +181,7 @@ function OtpVerificationForm({
       {/* 6-digit OTP boxes */}
       <div className="space-y-2">
         <Label htmlFor={`${fieldId}-otp-0`}>Enter 6-digit OTP</Label>
-        <div className="flex justify-between gap-2 sm:justify-start sm:gap-2.5">
+        <div className="grid grid-cols-6 gap-1.5 sm:flex sm:justify-start sm:gap-2.5">
           {digits.map((digit, index) => (
             <input
               key={index}
@@ -199,7 +199,7 @@ function OtpVerificationForm({
               onPaste={handlePaste}
               aria-label={`OTP digit ${index + 1}`}
               aria-invalid={Boolean(error)}
-              className="h-11 w-10 rounded-lg border border-input bg-transparent text-center font-mono text-base font-semibold text-foreground transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 sm:w-11 dark:bg-input/30 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40"
+              className="h-10 w-full max-w-11 rounded-lg border border-input bg-transparent text-center font-mono text-base font-semibold text-foreground transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 sm:h-11 sm:w-11 dark:bg-input/30 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40"
             />
           ))}
         </div>
@@ -216,6 +216,7 @@ function OtpVerificationForm({
           type="submit"
           size="sm"
           disabled={isVerifying || !codeComplete}
+          className="w-full sm:w-auto"
         >
           {isVerifying && <Spinner data-icon="inline-start" />}
           Verify email
@@ -235,7 +236,7 @@ function VerifyEmailDialog({
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
@@ -253,6 +254,7 @@ function VerifyEmailDialog({
               variant="outline"
               size="sm"
               onClick={() => onOpenChange(false)}
+              className="w-full sm:w-auto"
             >
               Close
             </Button>
