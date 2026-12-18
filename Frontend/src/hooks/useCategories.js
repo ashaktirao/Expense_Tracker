@@ -8,6 +8,7 @@ import {
 } from "../api/category.api.js";
 
 const CATEGORIES_KEY = ["categories"];
+const DASHBOARD_KEY = ["dashboard"];
 
 // Pulls the readable message out of our backend's ApiError/ApiResponse shape,
 // falling back to something generic if the request never reached the server.
@@ -45,6 +46,7 @@ function useUpdateCategory() {
     mutationFn: updateCategory,
     onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: CATEGORIES_KEY });
+      queryClient.invalidateQueries({ queryKey: DASHBOARD_KEY });
       toast.success(res.message || "Category updated");
     },
     onError: (error) => {
@@ -60,6 +62,7 @@ function useDeleteCategory() {
     mutationFn: deleteCategory,
     onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: CATEGORIES_KEY });
+      queryClient.invalidateQueries({ queryKey: DASHBOARD_KEY });
       toast.success(res.message || "Category deleted");
     },
     onError: (error) => {

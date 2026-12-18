@@ -9,6 +9,7 @@ import {
 } from "../api/expense.api.js";
 
 const EXPENSES_KEY = ["expenses"];
+const DASHBOARD_KEY = ["dashboard"];
 
 const getErrorMessage = (error, fallback) =>
   error?.response?.data?.message || fallback;
@@ -36,6 +37,7 @@ function useCreateExpense() {
     mutationFn: createExpense,
     onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: EXPENSES_KEY });
+      queryClient.invalidateQueries({ queryKey: DASHBOARD_KEY });
       toast.success(res.message || "Expense added");
     },
     onError: (error) =>
@@ -50,6 +52,7 @@ function useUpdateExpense() {
     mutationFn: updateExpense,
     onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: EXPENSES_KEY });
+      queryClient.invalidateQueries({ queryKey: DASHBOARD_KEY });
       toast.success(res.message || "Expense updated");
     },
     onError: (error) =>
@@ -64,6 +67,7 @@ function useDeleteExpense() {
     mutationFn: deleteExpense,
     onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: EXPENSES_KEY });
+      queryClient.invalidateQueries({ queryKey: DASHBOARD_KEY });
       toast.success(res.message || "Expense deleted");
     },
     onError: (error) =>
