@@ -1,12 +1,10 @@
 import { useState } from "react";
 import { toast } from "react-toastify";
-import Loader from "../../components/customUI/Loader.jsx";
 import SignUpForm from "../../components/auth/SignUpForm.jsx";
 import { registerSchema } from "../../validations/user.validation.js";
 import { useRegisterUser } from "@/hooks/useAuthUser.js";
 
 function SignUp() {
-
   const [fullname, setFullname] = useState("");
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
@@ -14,8 +12,45 @@ function SignUp() {
   const [showPassword, setShowPassword] = useState(false);
   const [agreed, setAgreed] = useState(false);
   const [defaultPicture, setDefaultPicture] = useState(null);
+  const [errors, setErrors] = useState({});
 
-  const { isPending, mutate } = useRegisterUser()
+  const { isPending, mutate } = useRegisterUser();
+
+  const clearError = (field) => {
+    setErrors((prev) =>
+      prev[field] ? { ...prev, [field]: undefined } : prev,
+    );
+  };
+
+  const handleFullnameChange = (value) => {
+    setFullname(value);
+    clearError("fullname");
+  };
+
+  const handleUsernameChange = (value) => {
+    setUsername(value);
+    clearError("username");
+  };
+
+  const handleEmailChange = (value) => {
+    setEmail(value);
+    clearError("email");
+  };
+
+  const handlePasswordChange = (value) => {
+    setPassword(value);
+    clearError("password");
+  };
+
+  const handleAgreedChange = (checked) => {
+    setAgreed(checked);
+    clearError("agreed");
+  };
+
+  const handlePictureChange = (file) => {
+    setDefaultPicture(file ?? null);
+    clearError("defaultPicture");
+  };
 
   const onSubmitHandler = async (e) => {
     e.preventDefault();
@@ -28,18 +63,36 @@ function SignUp() {
       defaultPicture,
     };
 
-    // Validate form data using Zod schema
     try {
       const result = registerSchema.safeParse(formObject);
       if (!result.success) {
+        const fieldErrors = result.error.flatten().fieldErrors;
+        setErrors({
+          fullname: fieldErrors.fullname?.[0],
+          username: fieldErrors.username?.[0],
+          email: fieldErrors.email?.[0],
+          password: fieldErrors.password?.[0],
+          defaultPicture: fieldErrors.defaultPicture?.[0],
+          agreed: !agreed
+            ? "Please accept the Terms of Service & Privacy Policy"
+            : undefined,
+        });
         toast.error(result.error.issues[0].message);
         return;
       }
-    } catch (error) {
+
+      if (!agreed) {
+        const msg = "Please accept the Terms of Service & Privacy Policy";
+        setErrors({ agreed: msg });
+        toast.error(msg);
+        return;
+      }
+    } catch {
       toast.error("Validation failed. Please check your input.");
       return;
     }
 
+    setErrors({});
     const formData = new FormData();
     formData.append("username", username);
     formData.append("fullname", fullname);
@@ -50,24 +103,24 @@ function SignUp() {
     mutate(formData);
   };
 
-  return isPending ? (
-    <Loader text="Signing up..." />
-  ) : (
+  return (
     <SignUpForm
       fullname={fullname}
-      setFullname={setFullname}
+      setFullname={handleFullnameChange}
       email={email}
-      setEmail={setEmail}
+      setEmail={handleEmailChange}
       username={username}
-      setUsername={setUsername}
+      setUsername={handleUsernameChange}
       password={password}
-      setPassword={setPassword}
+      setPassword={handlePasswordChange}
       showPassword={showPassword}
       setShowPassword={setShowPassword}
       agreed={agreed}
-      setAgreed={setAgreed}
+      setAgreed={handleAgreedChange}
       defaultPicture={defaultPicture}
-      setDefaultPicture={setDefaultPicture}
+      setDefaultPicture={handlePictureChange}
+      errors={errors}
+      isPending={isPending}
       onSubmitHandler={onSubmitHandler}
     />
   );

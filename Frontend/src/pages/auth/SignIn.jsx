@@ -1,19 +1,30 @@
 import { useState } from "react";
-import { useNavigate } from "react-router";
-import Loader from "../../components/customUI/Loader.jsx";
-import { loginSchema } from "../../validations/user.validation.js";
 import { toast } from "react-toastify";
+import { loginSchema } from "../../validations/user.validation.js";
 import SignInForm from "../../components/auth/SignInForm.jsx";
 import { useLoginUser } from "@/hooks/useAuthUser.js";
 
 function SignIn() {
-  const navigate = useNavigate();
-
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [errors, setErrors] = useState({});
 
   const { isPending, mutate } = useLoginUser();
+
+  const handleUsernameChange = (value) => {
+    setUsername(value);
+    if (errors.username) {
+      setErrors((prev) => ({ ...prev, username: undefined }));
+    }
+  };
+
+  const handlePasswordChange = (value) => {
+    setPassword(value);
+    if (errors.password) {
+      setErrors((prev) => ({ ...prev, password: undefined }));
+    }
+  };
 
   const onSubmitHandler = async (e) => {
     e.preventDefault();
@@ -26,27 +37,33 @@ function SignIn() {
     try {
       const result = loginSchema.safeParse(formData);
       if (!result.success) {
+        const fieldErrors = result.error.flatten().fieldErrors;
+        setErrors({
+          username: fieldErrors.username?.[0],
+          password: fieldErrors.password?.[0],
+        });
         toast.error(result.error.issues[0].message);
         return;
       }
-    } catch (error) {
+    } catch {
       toast.error("Validation failed. Please check your input.");
       return;
     }
 
+    setErrors({});
     mutate(formData);
   };
 
-  return isPending ? (
-    <Loader text="Signing in..." />
-  ) : (
+  return (
     <SignInForm
       username={username}
-      setUsername={setUsername}
+      setUsername={handleUsernameChange}
       password={password}
-      setPassword={setPassword}
+      setPassword={handlePasswordChange}
       showPassword={showPassword}
       setShowPassword={setShowPassword}
+      errors={errors}
+      isPending={isPending}
       onSubmitHandler={onSubmitHandler}
     />
   );

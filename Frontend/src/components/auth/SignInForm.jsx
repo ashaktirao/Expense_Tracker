@@ -1,8 +1,19 @@
-import React from "react";
-import assets from "../../assets/assets.js";
 import { NavLink } from "react-router";
-import { FiAtSign, FiLock, FiEye, FiEyeOff } from "react-icons/fi";
-import Logo from "../customUI/Logo.jsx";
+import {
+  ArrowRight,
+  AtSign,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  Lock,
+} from "lucide-react";
+import AuthShell, { FieldError } from "./AuthShell.jsx";
+import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
+import { loginSchema } from "@/validations/user.validation";
+
+const INPUT_CLASS =
+  "h-10 w-full min-w-0 bg-transparent pl-8 pr-8 text-sm text-foreground caret-foreground placeholder:text-muted-foreground/70 outline-none";
 
 function SignInForm({
   username,
@@ -11,127 +22,129 @@ function SignInForm({
   setPassword,
   showPassword,
   setShowPassword,
+  errors = {},
+  isPending = false,
   onSubmitHandler,
 }) {
+  const isUsernameValid = loginSchema.shape.username.safeParse(username).success;
+
   return (
-    <div className="w-full max-w-md bg-white dark:bg-gray-800 rounded-2xl border border-slate-200 dark:border-gray-700 shadow-sm p-8 text-sm">
-      <div className="flex items-center justify-center gap-2">
-        <Logo size="text-2xl" />
-      </div>
-
-      <h1 className="text-2xl font-bold text-center text-slate-900 dark:text-white mt-2">
-        Sign In to your account
-      </h1>
-      <p className="text-center text-slate-500 dark:text-gray-400 mt-1 mb-4">
-        New to XseTrack?{" "}
-        <NavLink
-          to="/authentication/register"
-          className="text-blue-500 dark:text-blue-400 font-medium hover:underline"
-        >
-          Create an account
-        </NavLink>
-      </p>
-
-      <form onSubmit={onSubmitHandler} className="space-y-4">
+    <AuthShell
+      mode="login"
+      title="Sign In"
+      subtitle="Welcome back. Access your expenses, categories, and insights."
+      switchText="New to XseTrack?"
+      switchLabel="Sign up"
+      switchTo="/authentication/register"
+      showcaseTitle="Your finances, organized"
+      showcaseBody="Every expense, custom category, and payment mode stays synced and private in one workspace."
+    >
+      <form onSubmit={onSubmitHandler} className="space-y-5" noValidate>
         {/* Username */}
         <div>
-          <label className="block text-slate-900 dark:text-gray-200 font-semibold">
+          <label
+            htmlFor="signin-username"
+            className="block text-xs font-medium text-muted-foreground"
+          >
             Username
           </label>
-          <div className="relative">
-            <FiAtSign className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-gray-500 h-5 w-5" />
+          <div
+            className={`relative mt-1 border-b transition-colors ${
+              errors.username
+                ? "border-destructive"
+                : "border-gray-200 focus-within:border-myGreenMD dark:border-white/15 dark:focus-within:border-myGreenMD"
+            }`}
+          >
+            <AtSign className="pointer-events-none absolute top-1/2 left-0.5 size-4 -translate-y-1/2 text-muted-foreground" />
             <input
+              id="signin-username"
               type="text"
-              placeholder="@yourusername"
+              autoComplete="username"
+              placeholder="yourusername"
               value={username}
+              disabled={isPending}
               onChange={(e) => setUsername(e.target.value)}
-              className="w-full pl-10 pr-3 py-2.5 border border-slate-200 dark:border-gray-600 rounded-lg text-slate-700 dark:text-white bg-white dark:bg-gray-700 placeholder-slate-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-400 dark:focus:ring-blue-500 focus:border-blue-400 dark:focus:border-blue-500"
+              aria-invalid={Boolean(errors.username)}
+              className={INPUT_CLASS}
             />
+            {isUsernameValid && !errors.username && (
+              <CheckCircle2
+                className="pointer-events-none absolute top-1/2 right-0.5 size-4 -translate-y-1/2 text-myGreenMD"
+                aria-hidden="true"
+              />
+            )}
           </div>
+          <FieldError message={errors.username} />
         </div>
 
         {/* Password */}
         <div>
-          <label className="block text-slate-900 dark:text-gray-200 font-semibold">
-            Password
-          </label>
-          <div className="relative">
-            <FiLock className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-gray-500 h-5 w-5" />
+          <div className="flex items-center justify-between gap-2">
+            <label
+              htmlFor="signin-password"
+              className="block text-xs font-medium text-muted-foreground"
+            >
+              Password
+            </label>
+            <NavLink
+              to="/authentication/forgot-password"
+              className="text-xs font-medium text-muted-foreground transition-colors hover:text-myGreenMD hover:underline"
+            >
+              Forgot password?
+            </NavLink>
+          </div>
+          <div
+            className={`relative mt-1 border-b transition-colors ${
+              errors.password
+                ? "border-destructive"
+                : "border-gray-200 focus-within:border-myGreenMD dark:border-white/15 dark:focus-within:border-myGreenMD"
+            }`}
+          >
+            <Lock className="pointer-events-none absolute top-1/2 left-0.5 size-4 -translate-y-1/2 text-muted-foreground" />
             <input
+              id="signin-password"
               type={showPassword ? "text" : "password"}
+              autoComplete="current-password"
               placeholder="••••••••••••"
               value={password}
+              disabled={isPending}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full pl-10 pr-10 py-2.5 border border-slate-200 dark:border-gray-600 rounded-lg text-slate-700 dark:text-white bg-white dark:bg-gray-700 placeholder-slate-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-400 dark:focus:ring-blue-500 focus:border-blue-400 dark:focus:border-blue-500"
+              aria-invalid={Boolean(errors.password)}
+              className={INPUT_CLASS}
             />
             <button
               type="button"
               onClick={() => setShowPassword((v) => !v)}
-              className="absolute right-3 cursor-pointer top-1/2 -translate-y-1/2 text-slate-400 dark:text-gray-500 hover:text-slate-600 dark:hover:text-gray-300"
-              aria-label="Toggle password visibility"
+              disabled={isPending}
+              className="absolute top-1/2 right-0 -translate-y-1/2 cursor-pointer p-1 text-muted-foreground transition-colors hover:text-foreground disabled:pointer-events-none"
+              aria-label={showPassword ? "Hide password" : "Show password"}
             >
               {showPassword ? (
-                <FiEye className="h-5 w-5" />
+                <EyeOff className="size-4" />
               ) : (
-                <FiEyeOff className="h-5 w-5" />
+                <Eye className="size-4" />
               )}
             </button>
           </div>
+          <FieldError message={errors.password} />
         </div>
 
-        {/* Forgot Password */}
-        <div className="text-end">
-          <NavLink
-            to="/authentication/forgot-password"
-            className="text-blue-500 dark:text-blue-400 font-medium hover:underline"
+        <div className="pt-2">
+          <Button
+            type="submit"
+            disabled={isPending}
+            className="h-10 w-full cursor-pointer justify-between px-4 font-semibold"
           >
-            Forgot your password?
-          </NavLink>
+            <span>{isPending ? "Signing in..." : "Sign In"}</span>
+            {isPending ? (
+              <Spinner />
+            ) : (
+              <ArrowRight className="size-4" />
+            )}
+          </Button>
         </div>
-
-        {/* Submit */}
-        <button
-          type="submit"
-          className="w-full bg-blue-500 hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-500 text-white cursor-pointer font-semibold py-3 rounded-full transition-colors"
-        >
-          Sign In
-        </button>
       </form>
-
-      {/* Divider */}
-      <div className="flex items-center mt-1 mb-1 gap-3">
-        <div className="flex-1 h-px bg-slate-200 dark:bg-gray-700" />
-        <span className="text-slate-600 dark:text-gray-400">
-          Or sign in with:
-        </span>
-        <div className="flex-1 h-px bg-slate-200 dark:bg-gray-700" />
-      </div>
-
-      {/* Social */}
-      <div className="flex items-center justify-center gap-10">
-        <button
-          type="button"
-          aria-label="Sign up with Google"
-          className="h-11 w-11 rounded-full cursor-pointer border border-slate-200 dark:border-gray-600 flex items-center justify-center hover:bg-black/5 dark:hover:bg-white/5"
-        >
-          <img src={assets.googleIcon} alt="Google" className="h-5 w-5" />
-        </button>
-        <button
-          type="button"
-          aria-label="Sign up with Facebook"
-          className="h-11 w-11 rounded-full cursor-pointer border border-slate-200 dark:border-gray-600 flex items-center justify-center hover:bg-black/5 dark:hover:bg-white/5"
-        >
-          <img src={assets.facebookIcon} alt="Facebook" className="h-5 w-5" />
-        </button>
-        <button
-          type="button"
-          aria-label="Sign up with GitHub"
-          className="h-11 w-11 rounded-full cursor-pointer border border-slate-200 dark:border-gray-600 flex items-center justify-center hover:bg-black/5 dark:hover:bg-white/5"
-        >
-          <img src={assets.githubIcon} alt="GitHub" className="h-5 w-5" />
-        </button>
-      </div>
-    </div>
+    </AuthShell>
   );
 }
 
