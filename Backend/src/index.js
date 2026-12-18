@@ -1,6 +1,7 @@
 import "dotenv/config";
 import connectDB from "./configs/mongoDB.config.js";
 import "./configs/cloudinary.config.js";
+import "./configs/redis.config.js";
 import app from "./app.js";
 
 connectDB()
