@@ -4,7 +4,10 @@ import ApiResponse from "../utils/ApiResponse.js";
 
 import Expense from "../models/expense.model.js";
 import Category from "../models/category.model.js";
-import { invalidateUserDashboard } from "../services/cache.service.js";
+import {
+  invalidateUserDashboard,
+  invalidateUserBudgets,
+} from "../services/cache.service.js";
 
 const addExpense = asyncHandler(async (req, res) => {
   const expenseData = { userId: req.user._id, ...req.body };
@@ -18,7 +21,10 @@ const addExpense = asyncHandler(async (req, res) => {
   const expense = await Expense.create(expenseData);
   if (!expense) throw new ApiError(500, "Expense not created");
 
-  await invalidateUserDashboard(req.user._id);
+  await Promise.all([
+    invalidateUserDashboard(req.user._id),
+    invalidateUserBudgets(req.user._id),
+  ]);
 
   res.status(201).json(new ApiResponse(201, "Expense is created", expense));
 });
@@ -112,7 +118,10 @@ const updateExpense = asyncHandler(async (req, res) => {
   );
   if (!expense) throw new ApiError(404, "Expense not found");
 
-  await invalidateUserDashboard(req.user._id);
+  await Promise.all([
+    invalidateUserDashboard(req.user._id),
+    invalidateUserBudgets(req.user._id),
+  ]);
 
   res.status(200).json(new ApiResponse(200, "Expense updated", expense));
 });
@@ -124,7 +133,10 @@ const deleteExpense = asyncHandler(async (req, res) => {
   const expense = await Expense.findOneAndDelete({ _id, userId: req.user._id });
   if (!expense) throw new ApiError(404, "Expense not found");
 
-  await invalidateUserDashboard(req.user._id);
+  await Promise.all([
+    invalidateUserDashboard(req.user._id),
+    invalidateUserBudgets(req.user._id),
+  ]);
 
   res.status(200).json(new ApiResponse(200, "Expense deleted", expense));
 });
@@ -140,7 +152,10 @@ const deleteBulkExpenses = asyncHandler(async (req, res) => {
   if (result.deletedCount === 0)
     throw new ApiError(400, "none of the ids you sent were valid");
 
-  await invalidateUserDashboard(req.user._id);
+  await Promise.all([
+    invalidateUserDashboard(req.user._id),
+    invalidateUserBudgets(req.user._id),
+  ]);
 
   res
     .status(200)
@@ -165,7 +180,10 @@ const reassignCategory = asyncHandler(async (req, res) => {
     { categoryId: toCategoryId },
   );
 
-  await invalidateUserDashboard(req.user._id);
+  await Promise.all([
+    invalidateUserDashboard(req.user._id),
+    invalidateUserBudgets(req.user._id),
+  ]);
 
   res
     .status(200)

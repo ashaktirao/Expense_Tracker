@@ -12,6 +12,7 @@ import {
   setCachedCategories,
   invalidateUserCategories,
   invalidateUserDashboard,
+  invalidateUserBudgets,
 } from "../services/cache.service.js";
 
 const getAllCategories = asyncHandler(async (req, res) => {
@@ -111,6 +112,7 @@ const updateCategory = asyncHandler(async (req, res) => {
   await Promise.all([
     invalidateUserCategories(req.user._id),
     invalidateUserDashboard(req.user._id),
+    invalidateUserBudgets(req.user._id),
   ]);
 
   res
@@ -140,6 +142,7 @@ const deleteCategory = asyncHandler(async (req, res) => {
   await Promise.all([
     invalidateUserCategories(req.user._id),
     invalidateUserDashboard(req.user._id),
+    invalidateUserBudgets(req.user._id),
   ]);
 
   res.status(200).json(new ApiResponse(200, "category deleted"));
