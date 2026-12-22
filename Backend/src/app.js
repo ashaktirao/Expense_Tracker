@@ -30,12 +30,14 @@ import userRouter from "./routes/user.route.js";
 import categoryRouter from "./routes/category.route.js";
 import expenseRouter from "./routes/expense.route.js";
 import dashboardRouter from "./routes/dashboard.route.js";
+import budgetRouter from "./routes/budget.route.js";
 
 //routes declaration
 app.use("/api/v1/users", userRouter);
 app.use("/api/v1/categories", categoryRouter);
 app.use("/api/v1/expenses", expenseRouter);
 app.use("/api/v1/dashboard", dashboardRouter);
+app.use("/api/v1/budgets", budgetRouter);
 
 app.get("/", (_, res) => res.send("server running"));
 
