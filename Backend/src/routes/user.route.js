@@ -11,6 +11,7 @@ import {
   forgotPassword,
   resetPassword,
   deleteUser,
+  submitSupportQuery,
 } from "../controllers/user.controller.js";
 import { resendOtp } from "../controllers/otp.controller.js";
 import { uploadUserPicture } from "../middlewares/multer.middleware.js";
@@ -24,6 +25,7 @@ import {
   changePasswordSchema,
   forgotPasswordSchema,
   resetPasswordSchema,
+  supportQuerySchema,
 } from "../validations/user.validation.js";
 
 const router = Router();
@@ -71,5 +73,13 @@ router
   .patch(validateReqBody(resetPasswordSchema), resetPassword);
 
 router.route("/delete-account").delete(verifyAccessToken, deleteUser);
+
+router
+  .route("/support")
+  .post(
+    verifyAccessToken,
+    validateReqBody(supportQuerySchema),
+    submitSupportQuery,
+  );
 
 export default router;

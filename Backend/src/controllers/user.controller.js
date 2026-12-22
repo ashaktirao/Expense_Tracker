@@ -22,6 +22,25 @@ import {
   invalidateAuthUser,
   invalidateAllUserCache,
 } from "../services/cache.service.js";
+import { sendEmail } from "../services/nodemailer.service.js";
+
+const SUPPORT_TOPIC_LABELS = {
+  general: "General question",
+  expenses: "Expenses & transactions",
+  categories: "Categories & budgets",
+  account: "Account & verification",
+  bug: "Bug report",
+  feature: "Feature request",
+};
+
+function escapeHtml(str = "") {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
 
 const getCurrentUser = asyncHandler(async (req, res) => {
   res.json({ message: "This is a protected route", user: req.user });
@@ -358,6 +377,99 @@ const deleteUser = asyncHandler(async (req, res) => {
   }
 });
 
+const submitSupportQuery = asyncHandler(async (req, res) => {
+  const { name, email, topic, subject, message } = req.body;
+  const adminEmail = process.env.ADMIN_EMAIL || process.env.GOOGLE_USER;
+
+  if (!adminEmail) {
+    throw new ApiError(500, "Admin support email is not configured");
+  }
+
+  const topicLabel = SUPPORT_TOPIC_LABELS[topic] || "General question";
+  const emailSubject = `[XseTrack Support - ${topicLabel}] ${subject}`;
+
+  const username = req.user?.username || "N/A";
+  const userId = req.user?._id?.toString() || "N/A";
+  const verifiedLabel = req.user?.isVerified ? "Yes" : "No";
+
+  const text = [
+    `New support request from XseTrack`,
+    `----------------------------------------`,
+    `Topic: ${topicLabel}`,
+    `Subject: ${subject}`,
+    `From: ${name} <${email}>`,
+    `Username: ${username}`,
+    `User ID: ${userId}`,
+    `Verified: ${verifiedLabel}`,
+    ``,
+    `Message:`,
+    message,
+  ].join("\n");
+
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XseTrack Support Request</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f4f4f5;font-family:Arial,Helvetica,sans-serif;">
+  <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f4f4f5;padding:32px 16px;">
+    <tr>
+      <td align="center">
+        <table width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:580px;background-color:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e4e4e7;">
+          <tr>
+            <td style="background-color:#163f29;padding:24px 28px;color:#ffffff;">
+              <p style="margin:0;font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:#adf0a8;">XseTrack Support</p>
+              <h1 style="margin:6px 0 0 0;font-size:20px;font-weight:700;color:#ffffff;">${escapeHtml(subject)}</h1>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:28px;">
+              <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:20px;background-color:#fafafa;border:1px solid #e4e4e7;border-radius:8px;padding:14px 16px;font-size:13px;color:#3f3f46;">
+                <tr><td style="padding:4px 0;"><strong>Topic:</strong> ${escapeHtml(topicLabel)}</td></tr>
+                <tr><td style="padding:4px 0;"><strong>From:</strong> ${escapeHtml(name)} (${escapeHtml(email)})</td></tr>
+                <tr><td style="padding:4px 0;"><strong>Account:</strong> @${escapeHtml(username)} &middot; Verified: ${verifiedLabel}</td></tr>
+                <tr><td style="padding:4px 0;"><strong>User ID:</strong> ${escapeHtml(userId)}</td></tr>
+              </table>
+              <p style="margin:0 0 8px 0;font-size:13px;font-weight:700;color:#18181b;">Message</p>
+              <div style="padding:16px;background-color:#ffffff;border:1px solid #e4e4e7;border-radius:8px;font-size:14px;line-height:1.6;color:#27272a;white-space:pre-wrap;">${escapeHtml(message)}</div>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:16px 28px;background-color:#fafafa;border-top:1px solid #e4e4e7;font-size:12px;color:#71717a;text-align:center;">
+              Reply directly to this email to respond to ${escapeHtml(name)}.
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+
+  const info = await sendEmail(adminEmail, emailSubject, text, html, {
+    replyTo: email,
+  });
+
+  if (!info) {
+    throw new ApiError(
+      500,
+      "Unable to send your support request right now. Please try again later.",
+    );
+  }
+
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(
+        200,
+        "Your support request has been sent to our team.",
+        { messageId: info.messageId },
+      ),
+    );
+});
+
 export {
   getCurrentUser,
   registerUser,
@@ -370,4 +482,5 @@ export {
   forgotPassword,
   resetPassword,
   deleteUser,
+  submitSupportQuery,
 };
