@@ -11,6 +11,7 @@ import Expenses from "./pages/app/Expenses.jsx";
 import Categories from "./pages/app/Categories.jsx";
 import Budgets from "./pages/app/Budgets.jsx";
 import Settings from "./pages/app/Settings";
+import Support from "./pages/app/Support.jsx";
 
 import AuthLayout from "./layouts/AuthLayout.jsx";
 import SignUp from "./pages/auth/SignUp.jsx";
@@ -90,6 +91,10 @@ export const router = createBrowserRouter([
       {
         path: "settings",
         Component: Settings,
+      },
+      {
+        path: "support",
+        Component: Support,
       },
     ],
   },

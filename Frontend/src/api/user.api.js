@@ -48,6 +48,12 @@ const deleteUser = async () => {
   return res.data;
 };
 
+// Support — send support query to admin email
+const submitSupportQuery = async (payload) => {
+  const res = await api.post("/users/support", payload);
+  return res.data;
+};
+
 export {
   registerUser,
   loginUser,
@@ -58,4 +64,5 @@ export {
   updateUser,
   changePassword,
   deleteUser,
+  submitSupportQuery,
 };
