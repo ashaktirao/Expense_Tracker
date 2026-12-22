@@ -388,19 +388,12 @@ const submitSupportQuery = asyncHandler(async (req, res) => {
   const topicLabel = SUPPORT_TOPIC_LABELS[topic] || "General question";
   const emailSubject = `[XseTrack Support - ${topicLabel}] ${subject}`;
 
-  const username = req.user?.username || "N/A";
-  const userId = req.user?._id?.toString() || "N/A";
-  const verifiedLabel = req.user?.isVerified ? "Yes" : "No";
-
   const text = [
     `New support request from XseTrack`,
     `----------------------------------------`,
     `Topic: ${topicLabel}`,
     `Subject: ${subject}`,
     `From: ${name} <${email}>`,
-    `Username: ${username}`,
-    `User ID: ${userId}`,
-    `Verified: ${verifiedLabel}`,
     ``,
     `Message:`,
     message,
@@ -429,8 +422,6 @@ const submitSupportQuery = asyncHandler(async (req, res) => {
               <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:20px;background-color:#fafafa;border:1px solid #e4e4e7;border-radius:8px;padding:14px 16px;font-size:13px;color:#3f3f46;">
                 <tr><td style="padding:4px 0;"><strong>Topic:</strong> ${escapeHtml(topicLabel)}</td></tr>
                 <tr><td style="padding:4px 0;"><strong>From:</strong> ${escapeHtml(name)} (${escapeHtml(email)})</td></tr>
-                <tr><td style="padding:4px 0;"><strong>Account:</strong> @${escapeHtml(username)} &middot; Verified: ${verifiedLabel}</td></tr>
-                <tr><td style="padding:4px 0;"><strong>User ID:</strong> ${escapeHtml(userId)}</td></tr>
               </table>
               <p style="margin:0 0 8px 0;font-size:13px;font-weight:700;color:#18181b;">Message</p>
               <div style="padding:16px;background-color:#ffffff;border:1px solid #e4e4e7;border-radius:8px;font-size:14px;line-height:1.6;color:#27272a;white-space:pre-wrap;">${escapeHtml(message)}</div>
@@ -462,11 +453,9 @@ const submitSupportQuery = asyncHandler(async (req, res) => {
   return res
     .status(200)
     .json(
-      new ApiResponse(
-        200,
-        "Your support request has been sent to our team.",
-        { messageId: info.messageId },
-      ),
+      new ApiResponse(200, "Your support request has been sent to our team.", {
+        messageId: info.messageId,
+      }),
     );
 });
 

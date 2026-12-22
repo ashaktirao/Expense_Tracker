@@ -48,9 +48,9 @@ const deleteUser = async () => {
   return res.data;
 };
 
-// Support — send support query to admin email
+// Support — send support query to admin email (public)
 const submitSupportQuery = async (payload) => {
-  const res = await api.post("/users/support", payload);
+  const res = await authApi.post("/users/support", payload);
   return res.data;
 };
 

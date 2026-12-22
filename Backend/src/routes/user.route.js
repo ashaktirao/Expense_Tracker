@@ -76,10 +76,6 @@ router.route("/delete-account").delete(verifyAccessToken, deleteUser);
 
 router
   .route("/support")
-  .post(
-    verifyAccessToken,
-    validateReqBody(supportQuerySchema),
-    submitSupportQuery,
-  );
+  .post(validateReqBody(supportQuerySchema), submitSupportQuery);
 
 export default router;

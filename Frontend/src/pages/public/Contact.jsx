@@ -2,6 +2,7 @@ import { useState } from "react";
 import { toast } from "react-toastify";
 import {
   CheckCircle2,
+  Loader2,
   Mail,
   MapPin,
   MessageSquare,
@@ -10,6 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useSubmitSupportQuery } from "@/hooks/useSupport";
 
 const INITIAL_FORM = {
   name: "",
@@ -28,6 +30,7 @@ function FieldError({ message }) {
 }
 
 function Contact() {
+  const { mutate: sendSupportQuery, isPending } = useSubmitSupportQuery();
   const [form, setForm] = useState(INITIAL_FORM);
   const [errors, setErrors] = useState({});
   const [submitted, setSubmitted] = useState(null);
@@ -68,8 +71,8 @@ function Contact() {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
       nextErrors.email = "Please enter a valid email address";
     }
-    if (form.subject.trim().length < 2) {
-      nextErrors.subject = "Please enter a subject";
+    if (form.subject.trim().length < 3) {
+      nextErrors.subject = "Subject should be at least 3 characters";
     }
     if (form.message.trim().length < 10) {
       nextErrors.message = "Message should be at least 10 characters";
@@ -84,23 +87,19 @@ function Contact() {
     const clean = {
       name: form.name.trim(),
       email: form.email.trim(),
+      topic: "general",
       subject: form.subject.trim(),
       message: form.message.trim(),
     };
 
-    setSubmitted(clean);
-    setForm(INITIAL_FORM);
-    setErrors({});
-    toast.success("Message ready to send.");
+    sendSupportQuery(clean, {
+      onSuccess: () => {
+        setSubmitted(clean);
+        setForm(INITIAL_FORM);
+        setErrors({});
+      },
+    });
   }
-
-  const mailtoHref = submitted
-    ? `mailto:ashaktirao@gmail.com?subject=${encodeURIComponent(
-        submitted.subject,
-      )}&body=${encodeURIComponent(
-        `From: ${submitted.name} (${submitted.email})\n\n${submitted.message}`,
-      )}`
-    : "mailto:ashaktirao@gmail.com";
 
   return (
     <main className="w-full flex-1 bg-gray-50 dark:bg-black">
@@ -180,21 +179,14 @@ function Contact() {
             {submitted && (
               <div
                 role="status"
-                className="mb-5 flex flex-col gap-2 rounded-lg border border-myGreenMD/30 bg-myGreenMD/10 p-3.5 text-xs text-gray-900 sm:flex-row sm:items-center sm:justify-between dark:text-gray-100"
+                className="mb-5 flex items-start gap-2.5 rounded-lg border border-myGreenMD/30 bg-myGreenMD/10 p-3.5 text-xs text-gray-900 dark:text-gray-100"
               >
-                <div className="flex items-start gap-2">
-                  <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-myGreenMD" />
-                  <span>
-                    Thanks, <strong>{submitted.name}</strong>. Your message is
-                    ready to open in your email client.
-                  </span>
-                </div>
-                <a
-                  href={mailtoHref}
-                  className="shrink-0 font-semibold text-myGreenMD hover:underline"
-                >
-                  Open email app
-                </a>
+                <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-myGreenMD" />
+                <span>
+                  Thanks, <strong>{submitted.name}</strong>. Your message has
+                  been sent to our team and we&apos;ll reply to{" "}
+                  <strong>{submitted.email}</strong>.
+                </span>
               </div>
             )}
 
@@ -266,10 +258,20 @@ function Contact() {
               <Button
                 type="submit"
                 size="lg"
+                disabled={isPending}
                 className="h-11 w-full cursor-pointer bg-myGreenMD font-semibold text-white hover:bg-myGreenLG"
               >
-                Send message
-                <Send className="size-4" />
+                {isPending ? (
+                  <>
+                    Sending...
+                    <Loader2 className="size-4 animate-spin" />
+                  </>
+                ) : (
+                  <>
+                    Send message
+                    <Send className="size-4" />
+                  </>
+                )}
               </Button>
             </form>
           </div>
