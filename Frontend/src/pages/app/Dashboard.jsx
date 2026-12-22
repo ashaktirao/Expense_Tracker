@@ -10,6 +10,7 @@ import SpendingTrendCard from "@/components/dashboard/SpendingTrendCard.jsx";
 import PaymentBreakdownCard from "@/components/dashboard/PaymentBreakdownCard.jsx";
 import CategoryBreakdownCard from "@/components/dashboard/CategoryBreakdownCard.jsx";
 import RecentExpensesCard from "@/components/dashboard/RecentExpensesCard.jsx";
+import DashboardBudgetCard from "@/components/budgets/DashboardBudgetCard.jsx";
 import { toLocalDateParam } from "@/components/dashboard/formatters.js";
 import { useCategories } from "@/hooks/useCategories.js";
 import { useDashboard } from "@/hooks/useDashboard.js";
@@ -261,6 +262,8 @@ function Dashboard() {
       ) : (
         <div className="min-w-0 space-y-6">
           <DashboardKpiGrid summary={data?.summary} range={range} />
+
+          <DashboardBudgetCard />
 
           <div className="grid min-w-0 gap-4 lg:grid-cols-3">
             <SpendingTrendCard
