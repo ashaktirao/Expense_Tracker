@@ -10,15 +10,17 @@ import {
 
 const EXPENSES_KEY = ["expenses"];
 const DASHBOARD_KEY = ["dashboard"];
+const BUDGETS_KEY = ["budgets"];
 
 const getErrorMessage = (error, fallback) =>
   error?.response?.data?.message || fallback;
 
-function useExpenses(params) {
+function useExpenses(params, enabled = true) {
   return useQuery({
     queryKey: [...EXPENSES_KEY, params],
     queryFn: () => getExpenses(params),
     placeholderData: (previousData) => previousData,
+    enabled,
   });
 }
 
@@ -38,6 +40,7 @@ function useCreateExpense() {
     onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: EXPENSES_KEY });
       queryClient.invalidateQueries({ queryKey: DASHBOARD_KEY });
+      queryClient.invalidateQueries({ queryKey: BUDGETS_KEY });
       toast.success(res.message || "Expense added");
     },
     onError: (error) =>
@@ -53,6 +56,7 @@ function useUpdateExpense() {
     onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: EXPENSES_KEY });
       queryClient.invalidateQueries({ queryKey: DASHBOARD_KEY });
+      queryClient.invalidateQueries({ queryKey: BUDGETS_KEY });
       toast.success(res.message || "Expense updated");
     },
     onError: (error) =>
@@ -68,6 +72,7 @@ function useDeleteExpense() {
     onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: EXPENSES_KEY });
       queryClient.invalidateQueries({ queryKey: DASHBOARD_KEY });
+      queryClient.invalidateQueries({ queryKey: BUDGETS_KEY });
       toast.success(res.message || "Expense deleted");
     },
     onError: (error) =>
