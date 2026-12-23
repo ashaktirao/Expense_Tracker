@@ -1,3 +1,13 @@
+# Production-like local integration testing stack.
+# Runs the exact same `production` Docker images you will deploy to the cloud.
+#
+# Usage:
+#   docker compose up --build
+#   docker compose down          (add -v to wipe local DB/Redis volumes)
+#
+# NOTE: Production cloud hosting does NOT depend on this file or its networking.
+# Frontend and Backend are built and deployed completely independently.
+
 services:
   mongo:
     image: mongo:8.0
@@ -21,6 +31,8 @@ services:
       timeout: 5s
       retries: 5
       start_period: 5s
+    networks:
+      - app-net
 
   redis:
     image: redis:7-alpine
@@ -29,46 +41,83 @@ services:
       - redisData:/data
     ports:
       - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks:
+      - app-net
 
   backend:
     build:
       context: ./Backend
       dockerfile: Dockerfile
-      target: development
-    image: ashaktirao/backend:latest
+      target: production
+    image: expense-tracker-backend:prod
+    restart: unless-stopped
     ports:
       - "4000:4000"
     env_file:
       - ./Backend/.env
     environment:
-      - PORT=4000
-      - MONGODB_URI=mongodb://mongo:27017/XseTrack?replicaSet=rs0&directConnection=true
-      - REDIS_URL=redis://redis:6379
-    volumes:
-      - ./Backend:/usr/src/app
-      - /usr/src/app/node_modules
+      NODE_ENV: production
+      PORT: "4000"
+      # Uses internal Compose DNS for local testing only; cloud uses Atlas & Upstash URLs
+      MONGODB_URI: mongodb://mongo:27017/XseTrack?replicaSet=rs0&directConnection=true
+      REDIS_URL: redis://redis:6379
+      CLIENT_URL: http://localhost:8080
+      # Overridden to HTTP-friendly flags ONLY for local localhost testing (HTTPS defaults in cloud)
+      COOKIE_SECURE: "false"
+      COOKIE_SAME_SITE: lax
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:4000/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
     depends_on:
       mongo:
         condition: service_healthy
       redis:
-        condition: service_started
+        condition: service_healthy
+    networks:
+      - app-net
 
   frontend:
     build:
       context: ./Frontend
       dockerfile: Dockerfile
-    image: ashaktirao/frontend:latest
+      target: production
+      args:
+        # Must be reachable by YOUR BROWSER (not the Docker container name!)
+        VITE_API_BASE_URL: http://localhost:4000/api/v1
+    image: expense-tracker-frontend:prod
+    restart: unless-stopped
     ports:
-      - "5173:5173"
-    environment:
-      - CHOKIDAR_USEPOLLING=true
-      - CHOKIDAR_INTERVAL=300
-    volumes:
-      - ./Frontend:/usr/src/app
-      - /usr/src/app/node_modules
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
+    networks:
+      - app-net
 
 volumes:
   mongoData:
   redisData:
+
+networks:
+  app-net:
+    driver: bridge

@@ -34,10 +34,23 @@ const errorHandler = (err, req, res, next) => {
 
   const statusCode = error.statusCode || 500;
 
+  if (statusCode >= 500) {
+    console.error(
+      `[ERROR] ${req.method} ${req.originalUrl} -> ${statusCode}:`,
+      error.stack || error.message || error,
+    );
+  }
+
+  const isProduction = process.env.NODE_ENV === "production";
+  const message =
+    statusCode >= 500 && isProduction
+      ? "Internal Server Error"
+      : error.message || "Internal Server Error";
+
   return res.status(statusCode).json({
     success: false,
     statusCode,
-    message: error.message || "Internal Server Error",
+    message,
     errors: error.error || [],
     data: null,
   });

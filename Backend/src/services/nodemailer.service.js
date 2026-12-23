@@ -2,6 +2,11 @@ import nodemailer from "nodemailer";
 import transporter from "../configs/nodemailer.config.js";
 
 const sendEmail = async (to, subject, text, html, options = {}) => {
+  if (!transporter) {
+    console.error("Cannot send email: mail transporter is not configured");
+    return null;
+  }
+
   try {
     const info = await transporter.sendMail({
       from: `"Admin" <${process.env.GOOGLE_USER}>`, // sender address
@@ -13,11 +18,13 @@ const sendEmail = async (to, subject, text, html, options = {}) => {
     });
 
     console.log("Message sent: %s", info.messageId);
-    // Preview URL is only available when using an Ethereal test account
-    console.log("Preview URL: %s", nodemailer.getTestMessageUrl(info));
+    const previewUrl = nodemailer.getTestMessageUrl(info);
+    if (previewUrl) {
+      console.log("Preview URL: %s", previewUrl);
+    }
     return info;
   } catch (err) {
-    console.error("Error while sending mail:", err);
+    console.error("Error while sending mail:", err.message || err);
     return null;
   }
 };

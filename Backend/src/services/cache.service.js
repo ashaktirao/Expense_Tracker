@@ -10,7 +10,7 @@ const TTL = {
   BUDGET_VERSION: 60 * 60 * 24 * 7, // 7 days
 };
 
-const isRedisReady = () => redis.status === "ready";
+const isRedisReady = () => Boolean(redis && redis.status === "ready");
 
 const authUserKey = (userId) => `auth:user:${String(userId)}`;
 const categoriesKey = (userId) => `categories:user:${String(userId)}`;

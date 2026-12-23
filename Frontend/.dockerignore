@@ -1,5 +1,25 @@
+# Dependencies & build output
 node_modules
+dist
+dist-ssr
+npm-debug.log*
+
+# Environment & secrets
 .env
+.env.*
+!.env.example
+
+# Git & editor files
 .git
 .gitignore
-Dockerfile
+.vscode
+.idea
+
+# Docker & docs (NOTE: nginx.conf is intentionally NOT ignored because Dockerfile copies it!)
+Dockerfile*
+docker-compose*
+.dockerignore
+README.md
+
+# Logs
+*.log

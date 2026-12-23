@@ -1,5 +1,32 @@
+# Dependencies
 node_modules
+npm-debug.log*
+
+# Environment & secrets (never bake secrets into Docker images!)
 .env
+.env.*
+!.env.example
+
+# Git & editor files
 .git
 .gitignore
-Dockerfile
+.vscode
+.idea
+
+# Docker & docs
+Dockerfile*
+docker-compose*
+.dockerignore
+README.md
+
+# Logs, tests, build artifacts
+*.log
+coverage
+dist
+build
+
+# Local temporary uploads (should not be baked into the image)
+public/uploads/users/*
+public/uploads/categories/*
+public/temp/*
+!public/temp/.gitkeep

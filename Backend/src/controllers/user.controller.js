@@ -9,7 +9,11 @@ import { generateAuthTokens } from "../services/authTokens.service.js";
 
 import fs from "fs";
 import jwt from "jsonwebtoken";
-import { cookieOptions1d, cookieOptions7d } from "../constants.js";
+import {
+  cookieOptions1d,
+  cookieOptions7d,
+  clearCookieOptions,
+} from "../constants.js";
 import { v2 as cloudinary } from "cloudinary";
 import {
   sendVerificationOtp,
@@ -80,7 +84,7 @@ const registerUser = asyncHandler(async (req, res) => {
       fullname,
       email,
       password,
-      defaultPicture: defaultPicture.url,
+      defaultPicture: defaultPicture.secure_url,
     });
 
     const otp = await sendVerificationOtp(user);
@@ -162,8 +166,8 @@ const logoutUser = asyncHandler(async (req, res) => {
 
   res
     .status(200)
-    .clearCookie("accessToken", cookieOptions1d) // Removing tokens from cookies
-    .clearCookie("refreshToken", cookieOptions7d)
+    .clearCookie("accessToken", clearCookieOptions) // Removing tokens from cookies
+    .clearCookie("refreshToken", clearCookieOptions)
     .json(new ApiResponse(200, "User logged out successfully"));
 });
 
@@ -249,7 +253,7 @@ const updateUser = asyncHandler(async (req, res) => {
       });
       if (!defaultPicture) throw new ApiError(500, "Cloudinary upload failed");
 
-      payload.defaultPicture = defaultPicture.url;
+      payload.defaultPicture = defaultPicture.secure_url;
     }
 
     if (payload.email && payload.email !== req.user.email) {

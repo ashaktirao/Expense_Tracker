@@ -56,7 +56,7 @@ const addCategory = asyncHandler(async (req, res) => {
       });
       if (!icon) throw new ApiError(500, "Cloudinary upload failed");
 
-      categoryData.icon = icon.url;
+      categoryData.icon = icon.secure_url;
     }
     const category = await Category.create(categoryData);
     if (!category) throw new ApiError(500, "Category not created");

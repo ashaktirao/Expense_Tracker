@@ -17,6 +17,7 @@
 .env
 *.env
 .env.*
+!.env.example
 
 # Local configuration that shouldn't be shared
 *.local
@@ -61,7 +62,8 @@ pids
 # Package management
 
 .npm
-package-lock.json
+# Keep package-lock.json tracked so Docker/CI `npm ci` builds are reproducible
+# package-lock.json
 yarn.lock
 .yarn-integrity
 .yarn/cache
