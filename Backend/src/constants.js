@@ -6,7 +6,7 @@ const cookieSecure = process.env.COOKIE_SECURE
   : isProduction;
 
 const cookieSameSite =
-  process.env.COOKIE_SAME_SITE || (cookieSecure ? "none" : "lax");
+  process.env.COOKIE_SAME_SITE || "lax";
 
 const baseCookieOptions = {
   httpOnly: true,

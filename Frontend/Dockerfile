@@ -22,9 +22,8 @@ RUN npm ci
 COPY . .
 
 # Vite embeds VITE_* env vars into the JS bundle AT BUILD TIME (not runtime!).
-# Pass your deployed backend API URL when building this image:
-#   docker build --build-arg VITE_API_BASE_URL=https://api.example.com/api/v1 -t expense-frontend ./Frontend
-ARG VITE_API_BASE_URL=http://localhost:4000/api/v1
+#   The default /api/v1 is forwarded to the backend by Nginx (see nginx.conf).
+ARG VITE_API_BASE_URL=/api/v1
 ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
 
 RUN npm run build
@@ -34,7 +33,10 @@ RUN npm run build
 # ---------------------------------------------------------------------------
 FROM nginxinc/nginx-unprivileged:1.27-alpine AS production
 
-COPY --chown=nginx:nginx nginx.conf /etc/nginx/conf.d/default.conf
+# Files in templates/ get ${BACKEND_URL} substituted when the container starts.
+# Set BACKEND_URL to the backend origin, with NO trailing slash and no path.
+ENV BACKEND_URL=http://127.0.0.1:4000
+COPY nginx.conf /etc/nginx/templates/default.conf.template
 COPY --chown=nginx:nginx --from=builder /usr/src/app/dist /usr/share/nginx/html
 
 # Unprivileged Nginx listens on 8080 instead of privileged port 80

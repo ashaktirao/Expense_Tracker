@@ -1,4 +1,5 @@
 import User from "../models/user.model.js";
+import ApiError from "../utils/ApiError.js";
 
 const generateAuthTokens = async (userId) => {
   try {

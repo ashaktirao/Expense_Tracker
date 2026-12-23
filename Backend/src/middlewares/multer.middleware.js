@@ -1,9 +1,12 @@
 import multer from "multer";
 import path from "path";
 import fs from "fs";
+import os from "os";
 
 const createUploader = ({ folder, allowedTypes, allowedExtensions, maxSizeMB }) => {
-  const uploadPath = `./public/uploads/${folder}`;
+  // Temporary staging only (files are deleted after the Cloudinary upload).
+  // The OS temp folder is writable even when the container runs as a non-root user.
+  const uploadPath = path.join(os.tmpdir(), "xsetrack-uploads", folder);
   if (!fs.existsSync(uploadPath)) {
     fs.mkdirSync(uploadPath, { recursive: true });
   }

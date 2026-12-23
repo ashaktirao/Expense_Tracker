@@ -296,6 +296,7 @@ const forgotPassword = asyncHandler(async (req, res) => {
   const { username } = req.body;
 
   const user = await User.findOne({ username });
+  if (!user) throw new ApiError(404, "User not found");
 
   const otp = await sendResetPasswordOtp(user);
   if (!otp) throw new ApiError(400, "email sending failed");

@@ -70,10 +70,8 @@ docker compose down
 # Backend production image
 docker build --target production -t expense-tracker-backend:prod ./Backend
 
-# Frontend production image (pass your backend URL at build time!)
-docker build --target production \
-  --build-arg VITE_API_BASE_URL=https://your-backend.example.com/api/v1 \
-  -t expense-tracker-frontend:prod ./Frontend
+# Frontend production image (at run time set BACKEND_URL, e.g. https://your-backend.example.com)
+docker build --target production -t expense-tracker-frontend:prod ./Frontend
 ```
 
 ---
